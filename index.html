@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System for Luk!s</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 width=%2264%22 height=%2264%22%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2261%22 height=%2261%22 rx=%2214%22 fill=%22%23161d27%22 stroke=%22%23273241%22 stroke-width=%223%22/%3E%3Ccircle cx=%2232%22 cy=%2229%22 r=%2222%22 fill=%22none%22 stroke=%22%230a84ff%22 stroke-width=%222.5%22 stroke-dasharray=%225 4%22/%3E%3Ccircle cx=%2232%22 cy=%2229%22 r=%2213%22 fill=%22%23eb5757%22 fill-opacity=%22.12%22 stroke=%22%23eb5757%22 stroke-width=%222.5%22/%3E%3Ctext x=%2232%22 y=%2238%22 text-anchor=%22middle%22 font-family=%22Arial%2CHelvetica%2Csans-serif%22 font-size=%2226%22 fill=%22%23ff5a3c%22%3EX%3C/text%3E%3Cpath d=%22M8 54 H19 L23 47 L28 59 L33 45 L38 58 L42 51 L45 54 H56%22 fill=%22none%22 stroke=%22%23e6ebf2%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0f141b;--panel:#161d27;--line:#273241;--tx:#e6ebf2;--mut:#8b98aa;--acc:#ff5a3c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:#000;color:var(--tx)}
+#app{display:flex;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));overflow:hidden;background:var(--bg)}
+#side{width:27%;min-width:290px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+#stage{flex:1;position:relative;min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#home{position:absolute;inset:0;z-index:500;background:#0f141b;display:flex;align-items:center;justify-content:center;gap:6%;padding:2% 4%}
+#home.hide{display:none}
+#esmap{position:relative;height:92%;aspect-ratio:360/555;flex:none;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+#esmap img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pt{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.pt.q{background:rgba(235,87,87,.75);border:2px solid #fff}
+.pt.m{background:rgba(242,201,76,.85);border:2px solid #7a5a1c}
+.pt.s{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #1f3a5f;border-radius:0}
+#homeInfo{max-width:340px;font-size:13px;line-height:1.5}
+#homeInfo h2{margin:0 0 4px;font-size:28px;color:var(--tx)}
+#homeInfo .k{display:flex;gap:10px;align-items:center;color:var(--mut);margin:6px 0}
+#homeInfo .k i{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+#homeInfo .big{background:#1b2430;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:14px 0;color:var(--tx)}
+#simBadge{position:absolute;bottom:34px;right:10px;z-index:1100;pointer-events:none;background:#eb5757;color:#fff;font:bold 12px Arial,Helvetica,sans-serif;padding:6px 12px;border-radius:999px;display:none;letter-spacing:.4px}
+#simBadge.on{display:block}
+.btn{font:inherit;font-size:12.5px;background:#1f2937;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl{margin:10px 0 4px;display:flex;justify-content:space-between;color:var(--mut)}
+.ctl b{color:var(--tx)}
+.brow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#eew{position:absolute;left:10px;top:160px;z-index:1100;width:236px;background:rgba(15,20,27,.93);color:var(--tx);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.4 Arial,Helvetica,sans-serif;display:none}
+#eew .eh{font-size:11px;color:var(--mut);margin-bottom:6px}
+#eew .er{display:flex;justify-content:space-between;align-items:baseline;margin:3px 0;color:var(--mut)}
+#eew .er b{color:var(--tx);font-size:17px;font-variant-numeric:tabular-nums}
+#eew .er.big b{font-size:30px}
+#eew .ei{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+#eew .ei b{font-size:15px}
+#eew small{display:block;color:var(--mut);margin-top:4px}
+#eew .btn{margin-top:8px;font-size:11.5px;padding:5px 8px}
+#tsu{position:absolute;left:10px;bottom:64px;z-index:1100;width:236px;background:rgba(15,20,27,.93);color:var(--tx);border:2px solid #ff4fa3;border-radius:10px;padding:10px 12px;font:13px/1.4 Arial,Helvetica,sans-serif;display:none}
+#tsu .eh{font-size:11px;color:var(--mut);margin-bottom:6px}
+#tsu .lg{display:flex;align-items:center;gap:8px;margin:3px 0}
+#tsu .lg i{display:inline-block;width:26px;height:6px;border-radius:3px}
+#tsu b{font-size:20px;font-variant-numeric:tabular-nums}
+.inp{display:block;width:100%;background:#0f141b;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;margin:4px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:12.5px;line-height:1.4}
+.orow small{color:var(--mut);display:block}
+#topbtns{position:absolute;top:10px;right:10px;z-index:1100;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:75%}
+#scaleBtn,#sndBtn,#themeBtn,#vozBtn,#fsBtn,#viewBtn{font:13px Arial,Helvetica,sans-serif;background:#1f2937;color:#fff;border:1px solid #3a4a60;border-radius:6px;padding:8px 14px;cursor:pointer}
+#ver{position:absolute;left:10px;bottom:10px;z-index:1100;pointer-events:none;font:13px/1.35 Arial,Helvetica,sans-serif;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+#ver b{display:block;font-size:14px}
+#fol{pointer-events:auto;display:block;margin-bottom:8px;font:12px Arial,Helvetica,sans-serif;background:#fff;color:#111;border:1px solid #888;border-radius:6px;padding:5px 9px;cursor:pointer;text-shadow:none}
+#fol.off{opacity:.7}
+#clk{opacity:.35;font-variant-numeric:tabular-nums}
+header{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:21px}
+.brand{display:flex;gap:12px;align-items:center}.brand svg{flex:none}
+header p{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+section{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px}
+#stabs{display:flex;border-bottom:1px solid var(--line)}
+#stabs button{flex:1;font:inherit;font-size:12.5px;background:none;color:var(--mut);border:0;border-bottom:2px solid transparent;padding:10px 4px;cursor:pointer}
+#stabs button.on{color:var(--tx);border-bottom-color:var(--acc)}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;overflow:auto}
+.pane.on{display:flex}
+#pMon{overflow:hidden}
+.warn{background:#3a2a10;border:1px solid #7a5a1c;color:#f2c94c;border-radius:6px;padding:8px 10px;line-height:1.4;margin:6px 0 8px;font-size:12px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row2{border-bottom:1px solid var(--line);padding:6px 0;font-size:12.5px;line-height:1.4}
+.row2 small{color:var(--mut);display:block}
+.row2.sim{color:#f2c94c}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-size:13px}
+details p{color:var(--mut);line-height:1.5;margin:8px 0 2px;font-size:12.5px}
+code{background:#0f141b;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.cr{color:var(--mut);line-height:1.6;font-size:12.5px;margin:0}
+#monBtn{font:13px Arial,Helvetica,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#mon{position:absolute;inset:0;z-index:1150;background:rgba(15,20,27,.97);display:none;flex-direction:column;padding:16px 20px;overflow:hidden}
+#mon.on{display:flex}
+#mon h2{margin:0 0 10px;font-size:18px;color:var(--tx)}
+#monStats{display:flex;gap:12px;margin-bottom:12px}
+#monStats div{background:#1b2430;border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:120px}
+#monStats b{display:block;font-size:24px}
+#monStats span{color:var(--mut);font-size:12px}
+#monCols{flex:1;display:flex;gap:16px;min-height:0}
+#monCols>div{flex:1;overflow:auto;min-width:0}
+#monCols h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:normal}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#cards{flex:1;overflow:auto;padding:12px 18px}
+h2{font-size:13px;margin:14px 0 8px;color:var(--mut);font-weight:normal}
+h2:first-child{margin-top:0}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#1b2430}
+.card b{font-size:15px}
+.card small{display:block;color:var(--mut);margin-top:3px;line-height:1.45;font-size:12px}
+.item{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:12.5px;background:none;color:var(--tx);border:0;border-bottom:1px solid var(--line);padding:7px 0;cursor:pointer}
+.item:hover{color:var(--acc)}
+.item b{min-width:34px}
+.item span{color:var(--mut);margin-left:auto;white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;color:var(--mut);font-size:12px}
+.leg i{display:inline-block;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid;margin-right:4px;vertical-align:-1px}
+.xm{font:normal 32px/32px Arial,Helvetica,sans-serif;color:#d00000;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+body.dark #map .leaflet-tile-pane,body.dark #esLeaf .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.85)}
+body.dark .leaflet-control-attribution{background:rgba(15,20,27,.8);color:#8b98aa}
+body.dark .leaflet-control-attribution a{color:#8ab4f8}
+body.dark #ver{color:#e6ebf2;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
+#esLeaf{position:absolute;inset:0}
+.st circle{display:none}
+body.shindo .st circle{display:block}
+body.shindo .st polygon{display:none}
+body.shindo .st text{transform:translateY(-3.5px)}
+.leg.sh{display:none}
+body.shindo .leg.sh{display:flex}
+body.shindo .leg.mm{display:none}
+.leg.sh i{border:0!important;width:10px;height:10px;border-radius:50%}
+#focusBox{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:1100;background:rgba(15,20,27,.93);color:#e6ebf2;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:13px/1.35 Arial,Helvetica,sans-serif;gap:12px;align-items:center}
+#focusBox small{display:block;color:#8b98aa}
+body.clean #side,body.clean #topbtns,body.clean #homeInfo{display:none}
+body.clean #app{width:100vw;height:100vh;height:100dvh}
+body.clean #home{padding:0}
+body.clean #esmap{height:100%;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+#minibar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:1100;display:flex;gap:6px}
+#uiBtn,#cfgBtn{opacity:.55;font:12px Arial,Helvetica,sans-serif;background:#1f2937;color:#fff;border:1px solid #3a4a60;border-radius:999px;padding:6px 14px;cursor:pointer}
+#cfgBtn{font-size:15px;line-height:1;padding:5px 10px}
+#uiBtn:hover,#cfgBtn:hover{opacity:1}
+#shotBtn{opacity:.55;font-size:15px;line-height:1;padding:5px 10px;background:#1f2937;color:#fff;border:1px solid #3a4a60;border-radius:999px;cursor:pointer}
+#shotBtn:hover{opacity:1}
+#scope{position:absolute;top:4%;left:50%;transform:translateX(-50%);z-index:1350;width:min(640px,96%);background:#fff;color:#111;border:1px solid #c9d1d9;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:none;overflow:hidden;font:13px/1.4 Arial,Helvetica,sans-serif;max-height:94%;flex-direction:column}
+#scHead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#f0f2f5;border-bottom:1px solid #d0d7de}
+#scHead b{font-size:15px}
+#scHead small{color:#57606a;display:block}
+#scHead select,#scHead button{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #b6bec8;border-radius:6px;background:#fff;color:#111;cursor:pointer}
+#scBody{overflow:auto}
+#scCv{display:block;width:100%}
+#scFoot{padding:6px 12px;color:#57606a;border-top:1px solid #d0d7de;font-size:12px}
+#gqFixed{position:absolute;top:10px;left:54px;z-index:1100;pointer-events:none;display:none}
+.gqcard{width:310px;font-family:Verdana,Geneva,Arial,sans-serif;font-weight:bold;color:#fff;border:2px solid #6f8be8;border-radius:6px;background:#0f0f0f;box-shadow:0 2px 8px rgba(0,0,0,.55);overflow:hidden}
+.gqcard .gh{background:#86a0f0;color:#0b1b4d;font-size:17px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gqcard .gb{display:flex;gap:8px;padding:6px;background:#101010}
+.gqcard .gi{width:82px;flex:none;background:#4a5f9a;border-radius:6px;text-align:center;padding:5px 2px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:94px}
+.gqcard .gi small{font-size:9px;line-height:1.15;opacity:.9}
+.gqcard .gi b{font-size:34px;line-height:1;letter-spacing:1px}
+.gqcard .gt{flex:1;min-width:0;font-size:13px;line-height:1.4}
+.gqcard .gp{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gqcard .gf{display:flex;justify-content:space-between;align-items:center}
+.gqcard .gq i{display:inline-block;min-width:22px;text-align:center;color:#111;border-radius:5px;padding:1px 5px;font-style:normal;font-size:16px;margin-left:4px;background:#6b7280}
+.gpt{width:10px;height:10px;background:#fff;margin:12px auto 0;box-shadow:0 0 0 1px #000}
+@media (max-width:820px){#gqFixed{transform:scale(.78);transform-origin:0 0;left:50px}}
+body.xoff .stlab{visibility:hidden}
+.stlab{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:bold 10px/1.25 Verdana,Geneva,Arial,sans-serif;color:#111;padding:1px 6px;border-radius:3px;border:1px solid rgba(0,0,0,.55);box-shadow:0 1px 3px rgba(0,0,0,.4);display:none;pointer-events:none}
+.stlab::after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--c,#22c55e)}
+#toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);z-index:1400;background:rgba(15,20,27,.95);color:#e6ebf2;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font:13px Arial,Helvetica,sans-serif;display:none;max-width:90%;text-align:center}
+#cfgPanel{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:1250;width:min(320px,92%);background:rgba(15,20,27,.96);color:#e6ebf2;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.4 Arial,Helvetica,sans-serif;display:none}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
+#cineTag{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:1100;background:rgba(15,20,27,.9);color:#e6ebf2;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font:12px Arial,Helvetica,sans-serif;display:none;white-space:nowrap}
+#sndPanel{position:absolute;inset:4% 6%;z-index:1300;background:rgba(15,20,27,.98);color:#e6ebf2;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:13px/1.4 Arial,Helvetica,sans-serif;display:none;flex-direction:column;overflow:hidden}
+#sndRows{flex:1;overflow:auto;margin-top:8px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
+.srow small{display:block;color:#8b98aa}
+.srow .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+body.xoff .xm,body.xoff .tsu-line{visibility:hidden}
+.tsu-line{transition:none}
+.st svg{display:block;overflow:visible}
+.st.shake svg{animation:sh .12s linear infinite}
+@keyframes sh{0%{transform:translate(-1.2px,0)}50%{transform:translate(1.2px,1px)}100%{transform:translate(-1px,-1px)}}
+@media (prefers-reduced-motion:reduce){.st.shake svg{animation:none}}
+@media (max-width:820px),(orientation:portrait){
+  body{height:100vh;height:100dvh;align-items:stretch}
+  #app{width:100vw;height:100vh;height:100dvh;flex-direction:column-reverse}
+  #side{width:100%;min-width:0;height:44%;flex:none;border-right:0;border-top:1px solid var(--line)}
+  #wrap{flex:1;min-height:0}
+  header{padding:8px 12px}
+  .brand svg{width:34px;height:34px}
+  h1{font-size:17px}
+  header p{display:none}
+  section{padding:8px 12px}
+  #cards{padding:8px 12px}
+  #home{flex-direction:column;gap:8px;padding:10px}
+  #esmap{height:60%;width:auto;aspect-ratio:360/555;flex:none}
+  #homeInfo{max-width:100%;text-align:center;font-size:12px}
+  #homeInfo h2{font-size:20px}
+  #homeInfo .hint,#homeInfo .k{display:none}
+  #homeInfo .big{margin:8px 0}
+  #topbtns{top:8px;right:8px;gap:6px}
+  #topbtns button{font-size:12px;padding:6px 9px}
+  #mon{padding:12px}
+  #monCols{flex-direction:column}
+  #monStats div{min-width:0;padding:8px 10px;flex:1}
+  #ver{font-size:11px}
+  #eew{width:190px;top:126px;padding:8px 10px}
+  #tsu{width:190px;bottom:56px;padding:8px 10px}
+  #eew .er.big b{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+  <header>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="46" height="46"><rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#161d27" stroke="#273241" stroke-width="3"/><circle cx="32" cy="29" r="22" fill="none" stroke="#0a84ff" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="32" cy="29" r="13" fill="#eb5757" fill-opacity=".12" stroke="#eb5757" stroke-width="2.5"/><text x="32" y="38" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="26" fill="#ff5a3c">X</text><path d="M8 54 H19 L23 47 L28 59 L33 45 L38 58 L42 51 L45 54 H56" fill="none" stroke="#e6ebf2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>System for Luk!s</h1><p>Terremotos da América do Sul em tempo real · CSN + USGS · estações IRIS</p></div></div>
+  </header>
+  <nav id="stabs">
+    <button class="on" data-p="pMon">Monitor</button>
+    <button data-p="pEs">Espírito Santo</button>
+    <button data-p="pFaq">FAQ e créditos</button>
+    <button data-p="pSim" id="tSim" style="display:none">Dono</button>
+  </nav>
+  <div id="pMon" class="pane on">
+  <section>
+    <div id="status" style="color:var(--mut)">Iniciando…</div>
+    <div class="leg mm">
+      <span><i style="border-bottom-color:#1f3a5f"></i>Estação</span>
+      <span><i style="border-bottom-color:#f2c94c"></i>Onda P / fraco</span>
+      <span><i style="border-bottom-color:#f2994a"></i>MMI 2–4</span>
+      <span><i style="border-bottom-color:#eb5757"></i>MMI 4–6</span>
+      <span><i style="border-bottom-color:#a3004f"></i>MMI 6–8</span>
+      <span><i style="border-bottom-color:#2f6bff"></i>MMI 8+ (azul)</span>
+    </div>
+    <div class="leg sh"><span><i style="background:#1f3a5f"></i>Estação</span><span><i style="background:#f2c94c"></i>Onda P</span><span><i style="background:#f2f2ff"></i>1</span><span><i style="background:#00aaff"></i>2</span><span><i style="background:#0041ff"></i>3</span><span><i style="background:#fae696"></i>4</span><span><i style="background:#ffe600"></i>5-</span><span><i style="background:#ff9900"></i>5+</span><span><i style="background:#ff2800"></i>6-</span><span><i style="background:#a50021"></i>6+</span><span><i style="background:#b40068"></i>7</span></div>
+  </section>
+  <div id="cards"></div>
+  </div>
+  <div id="pEs" class="pane">
+    <section>
+      <b>Espírito Santo</b>
+      <div style="color:var(--mut);margin-top:4px;line-height:1.45">Região: lat −21,4 a −17,8 · lon −41,95 a −39,6. Mostra só o que acontece dentro dessa região.</div>
+    </section>
+    <section>
+      <h2>Tremores reais (USGS · últimos 12 meses)</h2>
+      <div id="esReal" style="color:var(--mut)">Consultando…</div>
+    </section>
+    <section>
+      <h2>Estações IRIS no Espírito Santo</h2>
+      <div id="esSt" style="color:var(--mut)">Consultando…</div>
+    </section>
+      </div>
+  <div id="pSim" class="pane">
+    <section id="oLogin">
+      <b id="oTitle">Painel do dono</b>
+      <div id="oMsg" style="color:var(--mut);margin:6px 0;line-height:1.45"></div>
+      <input id="oPin" type="password" class="inp" placeholder="Senha" autocomplete="off">
+      <input id="oPin2" type="password" class="inp" placeholder="Repita a senha" autocomplete="off" style="display:none">
+      <label class="chk"><input type="checkbox" id="oRem" checked> Lembrar este aparelho</label>
+      <button class="btn" id="oEnter">Entrar</button>
+    </section>
+    <div id="oPanel" style="display:none">
+      <section style="display:flex;justify-content:space-between;align-items:center"><b>Painel do dono</b><button class="btn" id="oOut">Sair</button></section>
+      <section>
+        <h2>Adicionar terremoto à lista</h2>
+        <div class="g2"><input id="oMag" class="inp" type="number" step="0.1" min="0" max="10" placeholder="Magnitude" value="5.0"><input id="oDep" class="inp" type="number" step="1" min="0" max="700" placeholder="Profundidade (km)" value="10"></div>
+        <div class="g2"><input id="oLat" class="inp" type="number" step="0.001" placeholder="Latitude"><input id="oLon" class="inp" type="number" step="0.001" placeholder="Longitude"></div>
+        <input id="oPlace" class="inp" type="text" placeholder="Local (ex.: 20 km de Vitória, ES)">
+        <label style="color:var(--mut);display:block;margin-top:4px">Data e hora (vazio = agora)</label>
+        <input id="oWhen" class="inp" type="datetime-local">
+        <label class="chk"><input type="checkbox" id="oTsu"> Mostrar linha de tsunami (estimativa)</label>
+        <div class="brow"><button class="btn" id="oPick">Escolher no mapa</button><button class="btn" id="oAdd">Adicionar à lista</button><button class="btn" id="oNow">Ocorrer agora (ondas P e S)</button><button class="btn" id="oClrTsu">Limpar tsunami</button></div>
+        <div id="oErr" style="color:#eb5757;margin-top:6px"></div>
+      </section>
+      <section>
+        <h2>Intensidades registradas ou estimadas</h2>
+        <label style="color:var(--mut);display:block">Aplicar em</label>
+        <select id="oTarget" class="inp"></select>
+        <div class="g2"><select id="oScale" class="inp"><option value="mmi">Escala MMI</option><option value="shindo">Escala Shindo</option></select><input id="oInt" class="inp" type="text" placeholder="Valor (ex.: 5, V, 5+)"></div>
+        <div class="g2"><input id="oiLat" class="inp" type="number" step="0.001" placeholder="Latitude"><input id="oiLon" class="inp" type="number" step="0.001" placeholder="Longitude"></div>
+        <input id="oiName" class="inp" type="text" placeholder="Nome do ponto (opcional)">
+        <div class="brow"><button class="btn" id="oiPick">Escolher no mapa</button><button class="btn" id="oiAdd">Adicionar intensidade</button></div>
+        <div id="oiErr" style="color:#eb5757;margin-top:6px"></div>
+        <div id="oiList"></div>
+      </section>
+      <section>
+        <h2>Revisão manual do tremor</h2>
+        <div style="color:var(--mut);margin-bottom:4px;line-height:1.45">Escolha um tremor manual em "Aplicar em". Cada revisão muda o epicentro (X), as ondas P e S, a magnitude e a profundidade.</div>
+        <div class="g2"><input id="rMag" class="inp" type="number" step="0.1" placeholder="Magnitude"><input id="rDep" class="inp" type="number" step="1" placeholder="Profundidade (km)"></div>
+        <div class="g2"><input id="rLat" class="inp" type="number" step="0.001" placeholder="Latitude"><input id="rLon" class="inp" type="number" step="0.001" placeholder="Longitude"></div>
+        <div class="brow"><button class="btn" id="rPick">Escolher no mapa</button><button class="btn" id="rApply">Aplicar revisão</button></div>
+        <div id="rErr" style="color:#eb5757;margin-top:6px"></div>
+      </section>
+      <section><h2>Terremotos adicionados por mim</h2><div id="oList"></div></section>
+      <section>
+        <h2>Simulação de terremoto</h2>
+        <label class="chk"><input type="checkbox" id="sTog"> Modo simulação</label>
+        <div class="ctl"><span>Magnitude</span><b id="smv">6.5</b></div>
+        <input id="smag" type="range" min="1" max="9" step="0.1" value="6.5" style="width:100%">
+        <div class="ctl"><span>Profundidade (km)</span><b id="sdv">35</b></div>
+        <input id="sdep" type="range" min="5" max="300" step="5" value="35" style="width:100%">
+        <div class="brow">
+          <button class="btn" id="sPick">Escolher local no mapa</button>
+          <button class="btn" id="sSA">Aleatório · América do Sul</button>
+          <button class="btn" id="sES">Aleatório · Espírito Santo</button>
+          <button class="btn" id="sEnd">Encerrar simulações</button>
+        </div>
+        <div style="color:var(--mut);margin-top:8px;line-height:1.45">Os terremotos simulados aparecem marcados como SIMULAÇÃO. As estações mudam de cor com a intensidade e o tempo do tremor, até azul (MMI 8+). O epicentro é revisado 10 vezes até ser confirmado, e a linha de tsunami aparece em tremores fortes perto da costa.</div>
+      </section>
+      <section>
+        <h2>Sons</h2>
+        <select id="packSel" class="inp"><option value="jq">JQuake (found, level 1, level 2) + GlobalQuake no resto</option><option value="gq">Só GlobalQuake</option></select>
+        <div class="brow"><button class="btn" id="packTest">Testar som "found"</button></div>
+      </section>
+      <section>
+        <h2>Mapa</h2>
+        <select id="mapSel" class="inp"><option value="osm">OpenStreetMap</option><option value="roadmap">Google Maps · mapa</option><option value="satellite">Google Maps · satélite</option></select>
+        <input id="gKey" class="inp" type="password" placeholder="Chave da API do Google (Map Tiles API)" autocomplete="off">
+        <div class="brow"><button class="btn" id="mapApply">Aplicar</button></div>
+        <div id="mapSt" style="color:var(--mut);margin-top:6px;line-height:1.45"></div>
+      </section>
+      <section>
+        <h2>GlobalQuake</h2>
+        <div style="color:var(--mut);line-height:1.45;margin-bottom:6px">O site lê terremotos de um endereço local (JSON) enquanto o GlobalQuake estiver aberto. Navegadores não falam direto com o GlobalQuake, então abra o GlobalQuake pela ponte (pasta "ponte", arquivo iniciar_ponte) que publica esse JSON.</div>
+        <input id="gqUrl" class="inp" type="text" value="http://localhost:38888/quakes.json">
+        <div class="brow"><button class="btn" id="gqToggle">Conectar</button></div>
+        <div id="gqSt" style="color:var(--mut);margin-top:6px"></div>
+        <label style="color:var(--mut);display:block;margin-top:10px">Ou cole um JSON de terremotos</label>
+        <textarea id="gqPaste" class="inp" rows="3" placeholder='[{"lat":-20.1,"lon":-40.3,"depth":10,"mag":3.2,"time":"2026-12-18T14:00:00Z"}]'></textarea>
+        <div class="brow"><button class="btn" id="gqImport">Importar</button></div>
+      </section>
+    </div>
+  </div>
+  <div id="pFaq" class="pane">
+    <section>
+      <details open><summary>O que é o System for Luk!s?</summary><p>Um monitor de terremotos da América do Sul em um único arquivo HTML. Ele mostra sismos recentes no mapa, desenha as ondas P e S, marca o epicentro com um X piscando e muda a cor das estações IRIS que seriam atingidas.</p></details>
+      <details><summary>De onde vêm os terremotos?</summary><p>Do USGS (feed público em GeoJSON) e do CSN do Chile, pela API da Boostr. O site consulta as duas fontes a cada 2 segundos. As fontes costumam publicar um sismo alguns minutos depois que ele acontece, e o CSN atualiza a lista a cada 5 minutos.</p></details>
+      <details><summary>As estações leem sismogramas de verdade?</summary><p>Não. Os tempos de chegada e o MMI de cada estação são calculados a partir do epicentro, da profundidade e da magnitude publicados pelas fontes. Os triângulos são as posições reais das estações IRIS, mas a cor deles é uma estimativa.</p></details>
+      <details><summary>Por que as ondas P e S já aparecem grandes?</summary><p>Porque o tamanho delas é calculado pelo tempo que passou desde o sismo (P a 6,5 km/s e S a 3,75 km/s). Se a fonte publicou 5 minutos depois, a P já está a cerca de 1.950 km e a S a cerca de 1.125 km. Cada sismo mantém as ondas visíveis por pelo menos 60 s depois de chegar ao site.</p></details>
+      <details><summary>Quanto dura o tremor?</summary><p>De 3 minutos (magnitudes baixas) até 10 minutos (M7,5 ou mais). Ao fim, as ondas e o X dão fade out em 10 segundos.</p></details>
+      <details><summary>Como o MMI é estimado?</summary><p>Com uma relação empírica simplificada: MMI ≈ 3,7 + 1,5·M − 3,5·log10(distância em km). É uma aproximação para visualização, não uma medição.</p></details>
+      <details><summary>O que é SeedLink e por que o site não usa?</summary><p>SeedLink é o protocolo de dados sísmicos em tempo real (servidor da IRIS: rtserve.iris.washington.edu, porta 18000). Ele usa conexão TCP direta, e navegadores não abrem esse tipo de conexão. Por isso o site descobre as estações pelo serviço FDSN da IRIS (HTTP) e mostra o identificador de cada uma no formato do SeedLink (REDE_ESTAÇÃO). Para receber dados por SeedLink, rode no seu computador: <code>slinktool -Q rtserve.iris.washington.edu:18000</code> ou use o cliente SeedLink do ObsPy.</p></details>
+      <details><summary>De onde vem a lista do Espírito Santo?</summary><p>Do catálogo do USGS (últimos 12 meses). Terremotos adicionados à mão pelo dono do site aparecem marcados como "Manual" e só existem no navegador do dono.</p></details>
+      <details><summary>O que é a contagem regressiva "chegada no local"?</summary><p>É o tempo estimado até as ondas P e S chegarem ao seu local, mais a intensidade (MMI) esperada lá. O local padrão é Serra (ES); o botão "Usar minha localização" troca pela posição do seu aparelho, que fica guardada só no seu navegador. O cálculo usa a distância até o epicentro, a profundidade e a magnitude publicadas pela fonte, então é uma estimativa aproximada.</p></details>
+      <details><summary>Posso usar como alerta de terremoto?</summary><p>Não. Os dados chegam com atraso e as estimativas são aproximadas. Para informação oficial, use o CSN (Chile), o USGS e a defesa civil do seu país.</p></details>
+      <details><summary>Como o site foi feito?</summary><p>Um único arquivo HTML com CSS e JavaScript puros, sem servidor próprio. O mapa usa Leaflet 1.9.4 com tiles do OpenStreetMap. Os dados vêm de chamadas fetch às APIs públicas do USGS, da Boostr e da IRIS. A hora do CSN é convertida com Intl.DateTimeFormat. O código foi escrito com ajuda do Claude, da Anthropic.</p></details>
+    </section>
+    <section>
+      <h2>Créditos</h2>
+      <p class="cr">Mapa: © colaboradores do OpenStreetMap, ou Google Maps quando ativado.<br>Sons de alerta: GlobalQuake (MIT), criados no BeepBox e Audacity, alguns do Pixabay; found, level 1 e level 2 do JQuake (gravados pelo dono).<br>Biblioteca de mapas: Leaflet.<br>Sismos: USGS Earthquake Hazards Program e Centro Sismológico Nacional do Chile (via Boostr, boostr.cl).<br>Estações: IRIS / EarthScope e as redes IU, II, G, GE, C, C1, CX, CU e BR.<br>Idealizado por Luk!s.</p>
+    </section>
+  </div>
+</aside>
+<div id="wrap">
+  <div id="stage">
+    <div id="map"></div>
+    <div id="home">
+      <div id="esmap"><div id="esLeaf"></div></div>
+      <div id="homeInfo">
+        <div style="color:var(--mut)">Menu principal</div>
+        <h2>Espírito Santo</h2>
+        <div class="big" id="homeStatus">Monitorando…</div>
+        <div class="k"><i style="background:#eb5757"></i><span id="hQ">Tremores reais (12 meses)</span></div>
+        <div class="k"><i style="background:#1f3a5f;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span id="hS">Estações IRIS</span></div>
+        <div class="hint" style="color:var(--mut);margin-top:12px">O mapa de toda a América do Sul abre sozinho quando há um tremor ativo, ou pelo botão acima.</div>
+      </div>
+    </div>
+    <div id="eew">
+      <div class="eh">CHEGADA NO LOCAL · <span id="eLoc"></span></div>
+      <div class="er"><span>Onda P</span><b id="eP">--</b></div>
+      <div class="er big"><span>Onda S</span><b id="eS">--</b></div>
+      <div class="ei"><div class="er"><span>Intensidade estimada</span><b id="eI">--</b></div><small id="eD"></small></div>
+      <small id="eEv"></small>
+      <button class="btn" id="eGeo">Usar minha localização</button>
+    </div>
+    <div id="tsu">
+      <div class="eh">ALERTA DE TSUNAMI (ESTIMATIVA)</div>
+      <div class="lg"><i style="background:#ff4fa3"></i>6 m ou mais</div>
+      <div class="lg"><i style="background:#e02020"></i>3 m</div>
+      <div class="lg"><i style="background:#ffd400"></i>1 m</div>
+      <div style="margin-top:6px;color:var(--mut)">Chegada na costa mais próxima</div>
+      <b id="tsuEta">--</b>
+      <small id="tsuMax" style="display:block;color:var(--mut)"></small>
+    </div>
+    <div id="focusBox" style="display:none"><div><b id="fTitle"></b><small id="fInfo"></small></div><button class="btn" id="fClose">Fechar</button></div>
+    <div id="cineTag"></div>
+    <div id="cfgPanel">
+      <b>Configurações</b>
+      <div class="crow"><span>Modo cinema</span><button class="btn" id="cCin"></button></div>
+      <div class="crow"><span>Segundos por tremor</span><input id="cSec" class="inp" type="number" min="10" max="600" value="90" style="width:84px;margin:0"></div>
+      <div class="crow"><span>Sons</span><button class="btn" id="cSnd"></button></div>
+      <div class="crow"><span>Alerta de voz</span><button class="btn" id="cVoz"></button></div>
+      <div class="crow"><span>Painel de sons</span><button class="btn" id="cPan">Abrir</button></div>
+      <div class="crow"><span>Escala</span><button class="btn" id="cEsc"></button></div>
+      <div class="crow"><span>Tema do mapa</span><button class="btn" id="cTema"></button></div>
+      <div class="crow"><span>Zoom automático</span><button class="btn" id="cZoom"></button></div>
+    </div>
+    <div id="sndPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Painel de sons</b><button class="btn" id="sClose">Fechar</button></div>
+      <div style="color:#8b98aa;margin:6px 0">Escolha um arquivo de áudio para cada situação (até 3 MB). Os sons ficam salvos só neste navegador. "Padrão" volta ao som original.</div>
+      <div class="crow"><span>Volume</span><input id="sVol" type="range" min="0" max="100" value="90" style="flex:1"></div>
+      <div id="sndRows"></div>
+    </div>
+    <div id="minibar"><button id="uiBtn">Mostrar interface</button><button id="shotBtn" title="Tirar foto">📷</button><button id="cfgBtn" title="Configurações">⚙</button></div>
+    <div id="scope">
+      <div id="scHead"><div><b id="scTitle"></b><small id="scSub"></small></div><div style="display:flex;gap:6px;align-items:center"><select id="scMode"><option value="iris">Dados da IRIS (reais, com atraso)</option><option value="model">Modelo (sintético)</option></select><button id="scClose">Fechar</button></div></div>
+      <div id="scBody"><canvas id="scCv"></canvas></div>
+      <div id="scFoot"></div>
+    </div>
+    <div id="gqFixed"></div>
+    
+    <div id="toast"></div>
+    <div id="simBadge">MODO SIMULAÇÃO</div>
+    <div id="topbtns"><button id="sndBtn">Sons: desligado</button><button id="vozBtn">Alerta de voz: desligado</button><button id="themeBtn">Modo claro</button><button id="scaleBtn">Escala: MMI</button><button id="fsBtn">Tela cheia</button><button id="viewBtn">Mapa da América do Sul</button><button id="monBtn">Monitoramento sísmico</button></div>
+    <div id="mon">
+      <h2>Monitoramento sísmico</h2>
+      <div id="monStats"></div>
+      <div id="monCols"><div><h3>Estações sentindo tremor agora</h3><div id="monSt"></div></div><div><h3>Registro de detecções</h3><div id="monLog"></div></div></div>
+    </div>
+    <div id="ver"><button id="fol">Zoom auto: ligado</button><b>System for Luk!s v1.0</b><span id="clk"></span></div>
+  </div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const VP=6.5, VS=3.75, VP_EST=6.3, R=6371;
+const BB={s:-56,n:13,w:-82,e:-34};            // América do Sul: estações e filtro dos sismos
+const MINMAG=0.5;                              // magnitude mínima detectada
+const MAXAGE=15*60000;                         // só vira evento ao vivo se ocorreu há menos de 15 min
+const jf=(u,ms=8000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t));};
+const FINAL_DELAY=4*60000,FINAL_SHOW=10*60000; // sismo publicado com 4+ min de atraso: só resultado final (X + intensidades), sem ondas
+const FADE=10000; // fade out das ondas e do X ao fim do tremor (10 s)
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const gauss=s=>s*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+function hav(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+// MMI estimado por magnitude e distância hipocentral (relação empírica simplificada)
+const mmiAt=(M,r)=>clamp(3.7+1.5*M-3.5*Math.log10(Math.max(r,5)),0,10);
+const DETECT=0.3; // limiar de detecção das estações (sismômetros detectam bem abaixo do que as pessoas sentem)
+
+const map=L.map('map').setView([-17,-60],4);
+const GMAPS_KEY=''; // opcional: cole aqui sua chave da Google Map Tiles API para todos os visitantes
+let baseLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+let curAttr='';
+function setAttr(t){if(curAttr)map.attributionControl.removeAttribution(curAttr);curAttr=t;if(t)map.attributionControl.addAttribution(t);}
+setAttr('© OpenStreetMap contributors');
+let gSession=null,gKey='',gTimer=0;
+function useOSM(){
+  map.removeLayer(baseLayer);gSession=null;
+  baseLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);baseLayer.bringToBack();
+  setAttr('© OpenStreetMap contributors');
+}
+async function useGoogle(key,type){
+  const r=await fetch('https://tile.googleapis.com/v1/createSession?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:type,language:'pt-BR',region:'BR'})});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message;}catch(e){}throw new Error(r.status+(m?' · '+m:''));}
+  const j=await r.json();gSession=j.session;gKey=key;
+  map.removeLayer(baseLayer);
+  baseLayer=L.tileLayer('https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}?session='+j.session+'&key='+encodeURIComponent(key),{maxZoom:21,tileSize:256}).addTo(map);baseLayer.bringToBack();
+  setAttr('Google Maps');refreshGAttr();
+}
+async function refreshGAttr(){ // atribuição de dados exigida pela Google, vinda da API
+  if(!gSession)return;
+  const b=map.getBounds(),z=clamp(Math.round(map.getZoom()),0,22),c=v=>clamp(v,-85,85);
+  try{
+    const r=await fetch('https://tile.googleapis.com/tile/v1/viewport?session='+gSession+'&key='+encodeURIComponent(gKey)+'&zoom='+z+'&north='+c(b.getNorth())+'&south='+c(b.getSouth())+'&east='+clamp(b.getEast(),-180,180)+'&west='+clamp(b.getWest(),-180,180));
+    const j=await r.json();if(j.copyright)setAttr('Google Maps · '+j.copyright);
+  }catch(e){}
+}
+map.on('moveend',()=>{clearTimeout(gTimer);gTimer=setTimeout(refreshGAttr,700);});
+async function applyMap(type,key){
+  const st=document.getElementById('mapSt');
+  try{
+    if(type==='osm')useOSM();else{if(!key)throw new Error('informe a chave');await useGoogle(key,type);}
+    try{localStorage.setItem('sfl_mapa',JSON.stringify({t:type,k:type==='osm'?'':key}));}catch(e){}
+    if(st)st.textContent=type==='osm'?'Usando OpenStreetMap.':'Usando Google Maps ('+(type==='satellite'?'satélite':'mapa')+').';
+  }catch(e){useOSM();if(st)st.textContent='Google Maps falhou ('+e.message+'). Voltei para o OpenStreetMap.';}
+}
+
+new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById('map'));
+
+/* ---------- Estações IRIS ---------- */
+const FALLBACK=[['IU','LCO',-29.011,-70.7005],['IU','LVC',-22.6127,-68.9111],['IU','SAML',-8.9489,-63.1827],['IU','PTGA',-0.7308,-59.9667],['IU','TRQA',-38.0568,-61.9787],['IU','RCBR',-5.8274,-35.9014],['IU','BDFB',-15.6648,-48.0143],['IU','OTAV',0.2376,-78.4508],['II','NNA',-11.9875,-76.8424],['II','EFI',-51.6753,-58.0637],['G','PEL',-33.1431,-70.6749],['G','SPB',-23.5927,-46.6492],['G','PLCA',-40.7336,-70.5509],['IU','SDV',8.8839,-70.634]];
+const stations=[];
+const stIcon=()=>L.divIcon({className:'st',html:'<svg width="24" height="22" viewBox="0 0 24 22"><polygon points="12,1 23,21 1,21" fill="#1f3a5f" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="11" r="10" fill="#1f3a5f" stroke="#fff" stroke-width="1.3"/><text x="12" y="18" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="8" fill="#fff" pointer-events="none"></text></svg><div class="stlab"></div>',iconSize:[24,22],iconAnchor:[12,15]});
+const stationKeys=new Set();
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function addStation(net,sta,lat,lon){
+  if(stationKeys.has(net+'.'+sta))return; stationKeys.add(net+'.'+sta);
+  const m=L.marker([lat,lon],{icon:stIcon(),keyboard:false}).bindTooltip(net+'.'+sta).addTo(map);
+  const el=m.getElement();
+  {const o={net,sta,lat,lon,m,el,poly:el.querySelector('polygon'),circ:el.querySelector('circle'),txt:el.querySelector('text'),lab:el.querySelector('.stlab'),lk:0,cur:0};stations.push(o);m.on('click',()=>openScope(o));}
+}
+async function loadStations(){
+  const end='&channel=BHZ,HHZ&level=station&format=text&nodata=404&endafter='+new Date().toISOString().slice(0,10);
+  const base='https://service.iris.edu/fdsnws/station/1/query?';
+  const qs=[base+'net=IU,II,G,GE,C,C1,CX,CU&minlatitude='+BB.s+'&maxlatitude='+BB.n+'&minlongitude='+BB.w+'&maxlongitude='+BB.e+end];
+  const seen=new Set();
+  const got=await Promise.all(qs.map(u=>{const c=new AbortController();setTimeout(()=>c.abort(),20000);return fetch(u,{signal:c.signal}).then(r=>r.text()).catch(()=>'');}));
+  got.forEach(txt=>txt.split('\n').forEach(l=>{
+    if(!l||l[0]==='#')return; const p=l.split('|'); if(p.length<4)return;
+    const k=p[0]+'.'+p[1],la=+p[2],lo=+p[3];
+    if(seen.has(k)||isNaN(la)||isNaN(lo)||stations.length>=700)return;
+    seen.add(k); addStation(p[0],p[1],la,lo);
+  }));
+  if(stations.length)return 'IRIS ok';
+  FALLBACK.forEach(x=>addStation(...x)); return 'IRIS indisponível (estações de reserva)';
+}
+const colorOf=l=>l===0?'#1f3a5f':l<2?'#f2c94c':l<4?'#f2994a':l<6?'#eb5757':l<8?'#a3004f':'#2f6bff';
+
+/* ---------- Eventos ao vivo ---------- */
+const events=new Map();
+function addEvent(o){
+  if(events.has(o.id))return null;
+  const dur=(3+7*clamp((o.mag-4)/3.5,0,1))*60000; // fim do tremor: 3 min (mag baixa) até 10 min (mag alta)
+  const ev={...o,dur,seen:Date.now(),det:new Set(),dets:[],est:null,cn:-1,cache:[],maxTS:0,maxH:0,done:false,xGone:false,wavesOn:true};
+  ev.final=(ev.seen-o.t)>=FINAL_DELAY;if(ev.final)ev.wavesOn=false;
+  ev.fadeAt=ev.final?(ev.seen-o.t)+FINAL_SHOW:Math.max(dur,(ev.seen-o.t)+60000); // ondas ficam ao menos 60 s visíveis depois que o sismo chega ao sistema
+  ev.P=L.circle([o.lat,o.lon],{radius:1,color:'#0a84ff',weight:3,fill:false,interactive:false});
+  ev.S=L.circle([o.lat,o.lon],{radius:1,color:'#eb5757',weight:2,fillColor:'#eb5757',fillOpacity:.06,interactive:false});
+  if(!ev.final){ev.P.addTo(map);ev.S.addTo(map);}
+  events.set(o.id,ev);
+  if(o.pre){ev.pre=true;ev.detAt=calcDetAt(ev);if(Date.now()>=ev.detAt)ev.pre=false;else{ev.P.setStyle({opacity:0});ev.S.setStyle({opacity:0,fillOpacity:0});}}
+  setFollow(true);if(!ev.pre)minorSnd('found');return ev;
+}
+function calcDetAt(ev){ // instante em que o tremor é "detectado": 4 s depois da primeira estação sentir a onda P
+  let mn=Infinity;
+  stations.forEach(s=>{const h=Math.hypot(hav(ev.lat,ev.lon,s.lat,s.lon),ev.depth);if(mmiAt(ev.mag,h)>=DETECT&&h<mn)mn=h;});
+  return ev.t+(mn===Infinity?0:mn/VP*1000)+4000;
+}
+function prep(ev){
+  ev.cache=stations.map(s=>{
+    const h=Math.hypot(hav(ev.lat,ev.lon,s.lat,s.lon),ev.depth), m=mmiAt(ev.mag,h);
+    return {h,tP:h/VP*1000,tS:h/VS*1000,m,durSt:(3+7*clamp((m-2)/6,0,1))*60000};
+  });
+  const rel=ev.cache.filter(c=>c.m>=DETECT);
+  ev.maxH=Math.max(300,...rel.map(c=>c.h));
+  ev.waveEnd=ev.fadeAt+FADE; // ondas existem até o fim do tremor e depois dão fade out
+  ev.maxTS=Math.max(0,...rel.map(c=>c.tS));
+  ev.cn=stations.length;
+}
+const surf=(v,el,z)=>Math.sqrt(Math.max(0,(v*el/1000)**2-z*z))*1000;
+
+function setEst(ev,e){
+  ev.est=e;
+  if(!ev.X) ev.X=L.marker([e.lat,e.lon],{icon:L.divIcon({className:'',html:'<div class="xm">X</div>',iconSize:[32,32],iconAnchor:[16,16]}),interactive:false,zIndexOffset:1000}).addTo(map);
+  else ev.X.setLatLng([e.lat,e.lon]);
+}
+function finish(ev){ev.done=true;[ev.P,ev.S,ev.X,ev.fg].forEach(l=>l&&map.hasLayer(l)&&map.removeLayer(l));}
+
+let follow=true,lastFit=0,view='home',prevAct=0;
+const homeEl=document.getElementById('home'),viewBtn=document.getElementById('viewBtn');
+function setView(v){
+  view=v;homeEl.classList.toggle('hide',v!=='home');
+  viewBtn.textContent=v==='home'?'Mapa da América do Sul':'Espírito Santo';
+  if(v==='home')setTimeout(()=>{if(typeof mapES!=='undefined')mapES.invalidateSize();},60);
+  document.getElementById('fol').style.display=v==='osm'?'block':'none';
+  if(v==='osm')setTimeout(()=>map.invalidateSize(),60);
+}
+viewBtn.onclick=()=>setView(view==='home'?'osm':'home');
+const fol=document.getElementById('fol');
+function setFollow(v){follow=v;fol.textContent='Zoom auto: '+(v?'ligado':'desligado');fol.classList.toggle('off',!v);}
+fol.onclick=()=>setFollow(!follow);
+['wheel','mousedown','touchstart'].forEach(n=>document.getElementById('map').addEventListener(n,()=>setFollow(false),{passive:true}));
+// a cada 1 s enquadra a onda P (a maior) do sismo ativo mais recente
+function followTick(){
+  if(!follow||view!=='osm')return;
+  const cin=cinemaPick();
+  if(cin){ // modo cinema: alterna entre os tremores ativos
+    const b=(cin.final&&cin.fpts)?L.latLngBounds(cin.fpts).pad(0.15):cin.P.getBounds().pad(0.15);
+    if(cinNew||((!map.getBounds().contains(b)||map.getBoundsZoom(b)>map.getZoom()+1)&&Date.now()-lastFit>1500)){
+      cinNew=false;lastFit=Date.now();map.fitBounds(b,{maxZoom:cin.final?8:7,animate:true,duration:1.2});
+    }
+    return;
+  }
+  let best=null;
+  for(const ev of events.values()){if(ev.done||ev.pre||!ev.wavesOn||Date.now()-ev.t>ev.fadeAt)continue;if(!best||ev.t>best.t)best=ev;}
+  if(!best)return;
+  const b=best.P.getBounds().pad(0.15);
+  if((!map.getBounds().contains(b)||map.getBoundsZoom(b)>map.getZoom()+1)&&Date.now()-lastFit>1500){lastFit=Date.now();map.fitBounds(b,{maxZoom:7,animate:true,duration:0.9});}
+}
+// zoom do mapa para enquadrar as ondas P e S do sismo
+function zoomWaves(ev){map.flyToBounds(ev.P.getBounds().pad(0.15),{maxZoom:7,duration:1.2});}
+const detLog=[];
+function logDet(ev,i,c){const s=stations[i];detLog.unshift({t:ev.t+c.tP,txt:'Onda P em '+s.net+'.'+s.sta+' · MMI '+c.m.toFixed(1)+' · M '+ev.mag.toFixed(1)+' '+ev.place});if(detLog.length>300)detLog.pop();}
+// simulação: a cada revisão o X muda de lugar e chega mais perto do epicentro real
+function reviseEpi(ev){
+  if(ev.ang==null)ev.ang=Math.random()*6.283;
+  ev.ang+=(Math.random()-.5)*2.2;
+  const km=ev.rev>=10?0:220*Math.pow(.6,ev.rev-1);
+  ev.errKm=km;
+  const dla=km*Math.cos(ev.ang)/111,dlo=km*Math.sin(ev.ang)/(111*Math.max(.2,Math.cos(ev.lat*Math.PI/180)));
+  const f=Math.pow(.6,ev.rev-1);
+  ev.wdt=ev.rev>=10?0:(Math.random()-.5)*20*f;                                  // erro estimado do horário de origem (s)
+  ev.wdep=ev.rev>=10?ev.depth:clamp(ev.depth*(1+(Math.random()-.5)*1.2*f),5,600); // profundidade estimada
+  const est={lat:ev.lat+dla,lon:ev.lon+dlo,depth:ev.wdep};
+  setEst(ev,est);
+  ev.P.setLatLng([est.lat,est.lon]);ev.S.setLatLng([est.lat,est.lon]);          // as ondas acompanham o epicentro revisado
+}
+function regionsFor(ev,el){
+  const out=[];
+  for(const r of REG){const h=Math.hypot(hav(ev.lat,ev.lon,r.la,r.lo),ev.depth),m=mmiAt(ev.mag,h);if(m>=ALERT_MMI&&el>=h/VS*1000)out.push({r,m});}
+  return out.sort((a,b)=>b.m-a.m);
+}
+function tick(){
+  const t=Date.now(), lv=new Array(stations.length).fill(0),ph=[],lvPre=[];
+  for(const ev of events.values()){
+    if(ev.done)continue;
+    const el=t-ev.t; if(el<0)continue;
+    if(ev.cn!==stations.length)prep(ev);
+    if(el>Math.max(ev.dur+ev.maxTS,ev.waveEnd)){finish(ev);continue;}
+    if(ev.pre&&t>=ev.detAt){ev.pre=false;ev.P.setStyle({opacity:1});ev.S.setStyle({opacity:1,fillOpacity:.06});minorSnd('found');setFollow(true);lastFit=0;setTimeout(followTick,150);}
+    if(ev.wavesOn){
+      if(el>ev.waveEnd){ev.wavesOn=false;map.removeLayer(ev.P);map.removeLayer(ev.S);}
+      else{
+        const eEl=el+(ev.wdt||0)*1000,eZ=ev.wdep!=null?ev.wdep:ev.depth;
+        ev.P.setRadius(Math.max(1,surf(VP,eEl,eZ)));ev.S.setRadius(Math.max(1,surf(VS,eEl,eZ)));
+        if(el>ev.fadeAt){const o=1-(el-ev.fadeAt)/FADE;ev.P.setStyle({opacity:o});ev.S.setStyle({opacity:o,fillOpacity:.06*o});}
+      }
+    }
+    if(!ev.xGone&&el>ev.waveEnd){ev.xGone=true;ev.X&&map.removeLayer(ev.X);}
+    else if(ev.X&&!ev.xGone&&el>ev.fadeAt)ev.X.setOpacity(1-(el-ev.fadeAt)/FADE);
+    if(ev.final){
+      if(!ev.X&&!ev.xGone)setEst(ev,{lat:ev.lat,lon:ev.lon,depth:ev.depth});
+      if(stations.length&&ev.fgN!==stations.length)drawFinal(ev);
+      if(ev.fg&&el>ev.fadeAt){const o=Math.max(0,1-(el-ev.fadeAt)/FADE);ev.fg.eachLayer(m=>{if(m.setOpacity)m.setOpacity(o);});}
+      continue;
+    }
+    if(!ev.pre){const reg=regionsFor(ev,el);ev.alertList=reg;
+      if(reg.length>(ev.alertN||0)&&t-(ev.lastAlert||0)>6000){ev.alertN=reg.length;ev.lastAlert=t;queueAlert(ev,reg);}}
+    if(ev.sim){
+      const d0=ev.detAt?ev.detAt-ev.t:3000;
+      if(!ev.pre&&el>=d0&&!ev.xGone){const n=Math.min(10,Math.floor((el-d0)/4000)+1);if(n>(ev.rev||0)){ev.rev=n;reviseEpi(ev);}}
+    }else if(!ev.X&&!ev.pre)setEst(ev,{lat:ev.lat,lon:ev.lon,depth:ev.depth}); // X no epicentro assim que o sismo é detectado
+    let evMax=0;
+    ev.cache.forEach((c,i)=>{
+      if(c.m<DETECT||el<c.tP)return;
+      if(!ev.det.has(i)){ev.det.add(i);logDet(ev,i,c);}
+      if(el<c.tS+c.durSt){let l=el<c.tS?1.5:Math.max(c.m,0.1);
+        if(ev.sim&&el>=c.tS){const x=(el-c.tS)/c.durSt,en=x<.15?x/.15:x<.7?1:(1-x)/.3;l=Math.max(0.1,c.m*(0.4+0.6*en)+(en>.9?0.4:0));}if(l>evMax)evMax=l;if(ev.pre&&l>(lvPre[i]||0))lvPre[i]=l;if(l>lv[i]){lv[i]=l;ph[i]=el<c.tS?'P':'S';}}
+    });
+    ev.preMax=evMax;
+    {const kk=evMax===0?0:evMax<2?1:evMax<4?2:evMax<6?3:evMax<8?4:5;if(kk>(ev.maxK||0)){ev.maxK=kk;minorSnd('level_'+(kk-1));}}
+  }
+  let na=0;for(const ev of events.values())if(!ev.done&&(ev.wavesOn||ev.final))na++;
+  if(na>0&&prevAct===0)setView('osm'); else if(na===0&&prevAct>0)setView('home');
+  prevAct=na;
+  stations.forEach((s,i)=>{
+    s.lvl=lv[i];s.ph=ph[i];
+    {const lp=lvPre[i]||0,lk=lp?(lp<3?1:lp<5?2:3):0; // caixinha na estação: verde, amarelo ou vermelho
+      if(lk!==s.lk){s.lk=lk;if(lk){const L2=PRE_LV[lk-1];s.lab.textContent=L2.name;s.lab.style.background=L2.col;s.lab.style.setProperty('--c',L2.col);s.lab.style.display='block';}else s.lab.style.display='none';}}
+    const l=lv[i],k=l===0?0:l<2?1:l<4?2:l<6?3:l<8?4:5;
+    const v=stVis(lv[i],s.ph),key=v.fill+'|'+v.text+'|'+(s.ph==='S'?1:0);
+    if(key!==s.cur){
+      s.cur=key;s.poly.setAttribute('fill',v.fill);s.circ.setAttribute('fill',v.fill);s.el.classList.toggle('shake',k>0&&s.ph==='S');s.el.style.zIndex=k?1000+k:'';
+      s.txt.textContent=v.text;s.txt.setAttribute('font-size',v.text.length>=2?'7':'9');s.txt.setAttribute('fill',txtOn(v.fill));
+    }
+  });
+}
+
+/* ---------- USGS (tempo real) ---------- */
+const inSA=(la,lo)=>la>=BB.s&&la<=BB.n&&lo>=BB.w&&lo<=BB.e;
+let catalog=[], lastOk=null, firstLoad=true, usgsErr=false;
+const FEED='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/';
+const cat=new Map(); let csnErr=false, csnOk=null;
+// um mesmo sismo pode vir do CSN e do USGS: o que chegar depois é descartado
+function ingest(q){
+  if(q.mag<MINMAG)return;
+  const old=cat.get(q.id);
+  if(old){ // GlobalQuake manda revisões do mesmo sismo: atualiza posição e magnitude
+    if(q.src==='GlobalQuake'&&(old.lat!==q.lat||old.lon!==q.lon||old.mag!==q.mag||old.depth!==q.depth)){
+      Object.assign(old,q);
+      const ev=events.get(q.id);
+      if(ev&&!ev.done){
+        Object.assign(ev,{lat:q.lat,lon:q.lon,depth:q.depth,mag:q.mag,dur:(3+7*clamp((q.mag-4)/3.5,0,1))*60000,cn:-1,rev:(ev.rev||0)+1});
+        ev.fadeAt=Math.max(ev.dur,(ev.seen-ev.t)+60000);ev.waveEnd=ev.fadeAt+FADE;
+        ev.P.setLatLng([q.lat,q.lon]);ev.S.setLatLng([q.lat,q.lon]);if(ev.X)ev.X.setLatLng([q.lat,q.lon]);
+        minorSnd('update');
+      }
+    }
+    return;
+  }
+  if(q.src!=='Manual')for(const o of cat.values())if(o.src!==q.src&&o.src!=='Manual'&&Math.abs(o.t-q.t)<180000&&hav(o.lat,o.lon,q.lat,q.lon)<200)return;
+  cat.set(q.id,q);
+}
+function process(){
+  catalog=[...cat.values()].filter(q=>q.src==='Manual'||Date.now()-q.t<86400000).sort((a,b)=>b.t-a.t);
+  catalog.forEach(q=>{
+    if(Date.now()-q.t>MAXAGE||events.has(q.id))return;
+    const ev=addEvent(q); if(ev&&q.tsu)tsunami(ev);
+  });
+}
+const busy={};
+async function loadUSGS(feed){
+  if(busy[feed])return; busy[feed]=true;
+  try{
+    const j=await jf(FEED+feed+'.geojson');
+    j.features.forEach(f=>{
+      const [lo,la,z]=f.geometry.coordinates,p=f.properties;
+      if(p.mag==null||!inSA(la,lo))return;   // apenas América do Sul
+      ingest({id:f.id,src:'USGS',lat:la,lon:lo,depth:Math.max(z,1),mag:p.mag,t:p.time,place:p.place,mmi:p.mmi});
+    });
+    process(); usgsErr=false; lastOk=new Date();
+  }catch(e){usgsErr=true;}
+  busy[feed]=false; firstLoad=false; setStatus();
+}
+let globalList=[];
+async function loadGlobal(){ // sismos fortes do mundo (resultado final, só na lista)
+  try{
+    const j=await jf(FEED+'4.5_week.geojson',12000);
+    globalList=j.features.filter(f=>f.properties.mag>=6&&!inSA(f.geometry.coordinates[1],f.geometry.coordinates[0])).map(f=>({id:'g_'+f.id,src:'USGS',global:true,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],depth:Math.max(f.geometry.coordinates[2],1),mag:f.properties.mag,t:f.properties.time,place:f.properties.place,mmi:f.properties.mmi,obs:[]})).sort((a,b)=>b.mag-a.mag||b.t-a.t);
+  }catch(e){}
+}
+/* ---------- CSN (Chile) via Boostr ---------- */
+function santiagoToEpoch(d,h){
+  const [y,mo,da]=d.split('-').map(Number),[hh,mi,ss]=h.split(':').map(Number);
+  const guess=Date.UTC(y,mo-1,da,hh,mi,ss||0);
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Santiago',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(guess));
+  const g=k=>+parts.find(x=>x.type===k).value;
+  return guess-(Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'),g('second'))-guess);
+}
+function csnTime(d,h){
+  const loc=santiagoToEpoch(d,h), utc=Date.parse(d+'T'+h+'Z');
+  return loc<=Date.now()+120000?loc:utc; // se como hora local cair no futuro, a API está em UTC
+}
+let busyCSN=false;
+async function loadCSN(){
+  if(busyCSN)return; busyCSN=true;
+  try{
+    const j=await jf('https://api.boostr.cl/earthquakes/recent.json');
+    const arr=Array.isArray(j.data)?j.data:(j.data?[j.data]:[]);
+    arr.forEach(e=>{
+      const la=parseFloat(e.latitude),lo=parseFloat(e.longitude),mag=parseFloat(e.magnitude);
+      if(isNaN(la)||isNaN(lo)||isNaN(mag)||!e.date||!e.hour)return;
+      ingest({id:'csn_'+e.date+'_'+e.hour+'_'+e.latitude,src:'CSN',lat:la,lon:lo,depth:Math.max(parseFloat(e.depth)||10,1),mag,t:csnTime(e.date,e.hour),place:e.place});
+    });
+    process(); csnErr=false; csnOk=new Date();
+  }catch(e){csnErr=true;}
+  busyCSN=false; setStatus();
+}
+let irisMsg='';
+function setStatus(){
+  const f=(err,ok)=>err?'<span style="color:#eb5757">sem conexão</span>':ok?'ok · última consulta '+ok.toLocaleTimeString('pt-BR'):'consultando…';
+  document.getElementById('status').innerHTML='Estações: '+stations.length+' ('+irisMsg+')<br>CSN Chile (Boostr): '+f(csnErr,csnOk)+'<br>USGS: '+f(usgsErr,lastOk)+(typeof gqOn!=='undefined'&&gqOn?'<br>GlobalQuake: '+f(gqErr,gqOk):'');
+}
+
+/* ---------- Painel ---------- */
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const ago=ms=>{const m=Math.floor(ms/60000);return m<1?'agora':m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
+function render(){
+  const t=Date.now(), box=document.getElementById('cards');
+  const act=[...events.values()].filter(e=>!e.done).sort((a,b)=>b.t-a.t);
+  let h='<h2>Tremor ativo</h2>';
+  if(!act.length) h+='<div style="color:#8b98aa;font-size:13px;line-height:1.5;margin-bottom:6px">Nenhum tremor ativo agora. O sistema consulta o CSN (Chile) e o USGS a cada 2 segundos e dispara sozinho quando um sismo novo aparece.</div>';
+  act.forEach(e=>{
+    const el=t-e.t, fase=e.final?'Resultado final · sem ondas P e S (publicado com '+fmt(e.seen-e.t)+' de atraso)':e.xGone?'Fim do tremor no epicentro':(e.wavesOn?'Ondas P e S em propagação':'Ondas já passaram pelas estações');
+    const est=e.sim?(e.est?'Revisão '+e.rev+'/10 · epicentro estimado '+e.est.lat.toFixed(2)+', '+e.est.lon.toFixed(2)+(e.rev>=10?' · confirmado':' · incerteza ~'+Math.round(e.errKm)+' km')+'<br>'+e.det.size+' estações sentiram o tremor':'Aguardando a primeira revisão do epicentro…'):(e.rev&&e.src==='Manual'?'Revisão '+e.rev+' (manual) · ':'')+'Epicentro: '+e.lat.toFixed(2)+', '+e.lon.toFixed(2)+' · prof. '+Math.round(e.depth)+' km<br>'+e.det.size+' estações sentiram o tremor';
+    h+='<div class="card"><b>M '+e.mag.toFixed(1)+'</b> · '+esc(e.place)+' <span style="color:#8b98aa;font-size:11px">('+e.src+')</span><small>'+fase+(e.xGone?'':' · some em '+fmt(e.fadeAt-el))+'<br>'+est+(e.alertList&&e.alertList.length?'<br>Áreas em alerta ('+e.alertList.length+'): '+esc(e.alertList.slice(0,6).map(x=>x.r.n).join(', '))+(e.alertList.length>6?'…':''):'')+'<br>Intensidade máxima: '+maxIntTxt(e)+(e.final&&e.maxStM?' · nas estações: MMI '+e.maxStM.toFixed(1)+' · Shindo '+shLabel(e.maxStM):'')+'<br>Duração do tremor: '+(e.dur/60000).toFixed(1)+' min · ocorreu há '+ago(el)+'<br>Chegou ao sistema com atraso de '+fmt(e.seen-e.t)+(e.wavesOn?' · P já em '+(surf(VP,el,e.depth)/1000).toFixed(0)+' km · S já em '+(surf(VS,el,e.depth)/1000).toFixed(0)+' km':'')+'</small></div>';
+  });
+  h+='<h2>Sismos na América do Sul nas últimas 24 h</h2>';
+  if(!catalog.length) h+='<div style="color:#8b98aa;font-size:13px">Nenhum sismo listado.</div>';
+  const item=(q,attr)=>'<button class="item" '+attr+'="'+q.id+'"><b>'+q.mag.toFixed(1)+'</b><div style="flex:1;min-width:0">'+esc(q.place)+'<small style="display:block;color:#8b98aa">'+maxIntTxt(q)+'</small></div><span>'+q.src+' · '+ago(t-q.t)+'</span></button>';
+  catalog.slice(0,25).forEach(q=>{h+=item(q,'data-id');});
+  h+='<h2>Mundo · resultados finais mais fortes (M6+, 7 dias)</h2>';
+  if(!globalList.length)h+='<div style="color:#8b98aa;font-size:13px">Nenhum sismo M6+ listado.</div>';
+  globalList.slice(0,15).forEach(q=>{h+=item(q,'data-gid');});
+  const sc=box.scrollTop; box.innerHTML=h; box.scrollTop=sc;
+}
+document.getElementById('cards').addEventListener('click',e=>{
+  const b=e.target.closest('.item'); if(!b)return;
+  const q=b.dataset.gid?globalList.find(x=>x.id===b.dataset.gid):catalog.find(x=>x.id===b.dataset.id);
+  if(q)showQuake(q);
+});
+
+setInterval(()=>document.body.classList.toggle('xoff'),1000); // X pisca a cada 1 segundo
+const clk=document.getElementById('clk'),z2=n=>String(n).padStart(2,'0');
+function clock(){const d=new Date();clk.textContent=d.toLocaleTimeString('pt-BR')+' · UTC '+z2(d.getUTCHours())+':'+z2(d.getUTCMinutes())+':'+z2(d.getUTCSeconds());}
+clock();setInterval(clock,1000);
+setInterval(tick,250);
+setInterval(followTick,1000);
+setInterval(render,1000);
+/* ---------- Monitoramento sísmico (botão) ---------- */
+const monEl=document.getElementById('mon'),monBtn=document.getElementById('monBtn');
+monBtn.onclick=()=>{const on=monEl.classList.toggle('on');monBtn.textContent=on?'Voltar ao mapa':'Monitoramento sísmico';if(on)renderMon();};
+function renderMon(){
+  if(!monEl.classList.contains('on'))return;
+  const alert=stations.filter(s=>s.lvl>0).sort((a,b)=>b.lvl-a.lvl);
+  const act=[...events.values()].filter(e=>!e.done).length;
+  document.getElementById('monStats').innerHTML='<div><b>'+stations.length+'</b><span>estações monitoradas</span></div><div><b>'+alert.length+'</b><span>sentindo tremor</span></div><div><b>'+act+'</b><span>tremores ativos</span></div>';
+  document.getElementById('monSt').innerHTML=alert.length?alert.slice(0,40).map(s=>'<div class="row2"><span class="dot" style="background:'+colorOf(s.lvl)+'"></span><b>'+esc(s.net)+'.'+esc(s.sta)+'</b> · onda '+(s.ph||'?')+(s.ph==='S'?' · MMI '+s.lvl.toFixed(1):'')+'</div>').join(''):'<div style="color:var(--mut)">Todas as estações em repouso.</div>';
+  document.getElementById('monLog').innerHTML=detLog.length?detLog.slice().sort((a,b)=>b.t-a.t).slice(0,40).map(d=>'<div class="row2"><small style="display:inline">'+new Date(d.t).toLocaleTimeString('pt-BR')+'</small> · '+esc(d.txt)+'</div>').join(''):'<div style="color:var(--mut)">Nenhuma detecção ainda.</div>';
+}
+setInterval(renderMon,1000);
+
+/* ---------- Painel Espírito Santo ---------- */
+const ESB={s:-21.4,n:-17.8,w:-41.95,e:-39.6};
+const inES=(la,lo)=>la>=ESB.s&&la<=ESB.n&&lo>=ESB.w&&lo<=ESB.e;
+let esReal=[],esSim=[],esStList=[];
+function showPane(id){
+  document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id===id));
+  document.querySelectorAll('#stabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+}
+document.getElementById('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPane(b.dataset.p);});
+const tstr=ms=>new Date(ms).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function loadESReal(){
+  const from=new Date(Date.now()-365*86400000).toISOString().slice(0,10);
+  const u='https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&orderby=time&limit=50&minlatitude='+ESB.s+'&maxlatitude='+ESB.n+'&minlongitude='+ESB.w+'&maxlongitude='+ESB.e+'&starttime='+from;
+  const box=document.getElementById('esReal');
+  try{
+    const j=await jf(u,12000);
+    esReal=j.features.map(f=>({lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],depth:f.geometry.coordinates[2],mag:f.properties.mag,t:f.properties.time,place:f.properties.place}));
+    renderHome();
+    box.innerHTML=esReal.length?esReal.map((q,i)=>'<div class="row2" data-i="'+i+'"><b>M '+(q.mag==null?'?':q.mag.toFixed(1))+'</b> · '+esc(q.place)+'<small>'+tstr(q.t)+' · prof. '+Math.round(q.depth)+' km</small></div>').join(''):'Nenhum tremor registrado pelo USGS no Espírito Santo nos últimos 12 meses.';
+  }catch(e){box.textContent='Sem conexão com o USGS.';}
+}
+async function loadESStations(){
+  const box=document.getElementById('esSt');
+  const u='https://service.iris.edu/fdsnws/station/1/query?minlatitude='+ESB.s+'&maxlatitude='+ESB.n+'&minlongitude='+ESB.w+'&maxlongitude='+ESB.e+'&level=station&format=text&nodata=404&endafter='+new Date().toISOString().slice(0,10);
+  let list=[],ok=true;
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),15000);
+    const txt=await fetch(u,{signal:c.signal}).then(r=>r.text());
+    txt.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const p=l.split('|');if(p.length<6)return;const la=+p[2],lo=+p[3];if(isNaN(la)||isNaN(lo))return;list.push({net:p[0],sta:p[1],lat:la,lon:lo,name:p[5]});});
+  }catch(e){ok=false;}
+  esStList=list; list.forEach(x=>addStation(x.net,x.sta,x.lat,x.lon)); renderHome();
+  const sl=x=>'SeedLink: <code>'+esc(x.net)+'_'+esc(x.sta)+'</code> em rtserve.iris.washington.edu:18000';
+  let h='';
+  if(list.length)h='<div style="margin-bottom:6px">'+list.length+' estação(ões) IRIS ativa(s) no Espírito Santo:</div>'+list.map(x=>'<div class="row2"><b>'+esc(x.net)+'.'+esc(x.sta)+'</b> · '+esc(x.name)+'<small>'+x.lat.toFixed(3)+', '+x.lon.toFixed(3)+'<br>'+sl(x)+'</small></div>').join('');
+  else{
+    const cx=(ESB.s+ESB.n)/2,cy=(ESB.w+ESB.e)/2;
+    const near=stations.map(s=>({s,d:hav(cx,cy,s.lat,s.lon)})).sort((a,b)=>a.d-b.d).slice(0,5);
+    h=(ok?'Nenhuma estação IRIS ativa dentro do Espírito Santo.':'Sem conexão com o serviço de estações da IRIS.')+(near.length?'<div style="margin:6px 0">Mais próximas do centro do estado:</div>'+near.map(n=>'<div class="row2"><b>'+esc(n.s.net)+'.'+esc(n.s.sta)+'</b> · a '+Math.round(n.d)+' km<small>'+sl(n.s)+'</small></div>').join(''):'');
+  }
+  box.innerHTML=h;
+}
+/* ---------- Menu principal: mapa do Espírito Santo ---------- */
+// mapa do OpenStreetMap travado no Espírito Santo
+const mapES=L.map('esLeaf',{maxBounds:[[ESB.s-0.4,ESB.w-0.4],[ESB.n+0.4,ESB.e+0.4]],maxBoundsViscosity:1,minZoom:7,maxZoom:14}).fitBounds([[ESB.s,ESB.w],[ESB.n,ESB.e]]);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'© OpenStreetMap contributors'}).addTo(mapES);
+new ResizeObserver(()=>mapES.invalidateSize()).observe(document.getElementById('esLeaf'));
+const esGroup=L.layerGroup().addTo(mapES);
+const esTri=L.divIcon({className:'',html:'<div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #1f3a5f;filter:drop-shadow(0 0 1px #fff)"></div>',iconSize:[14,13],iconAnchor:[7,9]});
+function renderHome(){
+  esGroup.clearLayers();
+  esStList.forEach(x=>L.marker([x.lat,x.lon],{icon:esTri}).bindTooltip(x.net+'.'+x.sta).on('click',()=>openScope(x)).addTo(esGroup));
+  esReal.forEach(q=>{if(!inES(q.lat,q.lon))return;L.circleMarker([q.lat,q.lon],{radius:5+(q.mag||0)*1.6,color:'#fff',weight:2,fillColor:'#eb5757',fillOpacity:.8}).bindTooltip('M '+(q.mag==null?'?':q.mag.toFixed(1))+' · '+tstr(q.t)).addTo(esGroup);});
+  document.getElementById('hQ').textContent='Tremores reais (12 meses): '+esReal.length;
+  document.getElementById('hS').textContent='Estações IRIS no ES: '+esStList.length;
+}
+/* modo escuro / claro (filtro nos blocos do OpenStreetMap) */
+const themeBtn=document.getElementById('themeBtn');let dark=true;
+try{dark=(localStorage.getItem('sfl_tema')||'dark')==='dark';}catch(e){}
+function applyTheme(){document.body.classList.toggle('dark',dark);themeBtn.textContent=dark?'Modo claro':'Modo escuro';try{localStorage.setItem('sfl_tema',dark?'dark':'light');}catch(e){}}
+themeBtn.onclick=()=>{dark=!dark;applyTheme();};applyTheme();
+/* mapa em tela cheia sem interface (padrão); tecla H ou botão de baixo alterna */
+const uiBtn=document.getElementById('uiBtn');let clean=true;
+try{const v=localStorage.getItem('sfl_limpo');if(v!==null)clean=v==='1';}catch(e){}
+function applyClean(){document.body.classList.toggle('clean',clean);uiBtn.textContent=clean?'Mostrar interface':'Esconder interface';try{localStorage.setItem('sfl_limpo',clean?'1':'0');}catch(e){}setTimeout(()=>{map.invalidateSize();mapES.invalidateSize();},80);}
+uiBtn.onclick=()=>{clean=!clean;applyClean();};
+document.addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){clean=!clean;applyClean();}});
+if(location.hash==='#dono')clean=false;
+applyClean();
+function homeStatus(){
+  const a=[...events.values()].filter(e=>!e.done&&e.wavesOn).length;
+  document.getElementById('homeStatus').textContent=a?a+' tremor(es) ativo(s) na América do Sul':'Nenhum tremor ativo · monitorando a América do Sul';
+}
+setInterval(homeStatus,1000);
+setView('home'); renderHome();
+renderHome();
+
+/* ---------- Painel do dono (acesso por senha neste aparelho) ---------- */
+const $=id=>document.getElementById(id);
+const OKEY='sfl_dono_hash',OREM='sfl_dono_lembrar',MKEY='sfl_manual',GQKEY='sfl_gq';
+let ownerOK=false,manualQ=[],oPick=false,oAttempts=0,oLock=0;
+function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16);}
+async function hashPin(t){
+  const x='sfl|'+t;
+  try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');}}catch(e){}
+  return 'c'+cyrb(x);
+}
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+function ownerView(){
+  const has=!!lsGet(OKEY);
+  $('oLogin').style.display=ownerOK?'none':'';$('oPanel').style.display=ownerOK?'':'none';
+  $('oPin2').style.display=has?'none':'';$('oEnter').textContent=has?'Entrar':'Criar senha';
+  $('oMsg').textContent=has?'Digite a senha do dono para abrir o painel.':'Primeiro acesso: crie a senha do dono. Este aparelho passa a ser o seu.';
+  if(ownerOK)renderOwnerList();
+}
+function openOwner(){try{clean=false;applyClean();}catch(e){}$('tSim').style.display='';showPane('pSim');ownerView();}
+$('oEnter').onclick=async()=>{
+  if(Date.now()<oLock){$('oMsg').textContent='Aguarde alguns segundos e tente de novo.';return;}
+  const pin=$('oPin').value,has=lsGet(OKEY);
+  if(!has){
+    if(pin.length<4){$('oMsg').textContent='Use pelo menos 4 caracteres.';return;}
+    if(pin!==$('oPin2').value){$('oMsg').textContent='As senhas não são iguais.';return;}
+    lsSet(OKEY,await hashPin(pin));
+  }else if(await hashPin(pin)!==has){
+    oAttempts++;oLock=Date.now()+Math.min(30000,oAttempts*3000);$('oMsg').textContent='Senha incorreta.';$('oPin').value='';return;
+  }
+  oAttempts=0;ownerOK=true;$('oPin').value='';$('oPin2').value='';
+  if($('oRem').checked)lsSet(OREM,'1');else try{localStorage.removeItem(OREM);}catch(e){}
+  ownerView();
+};
+$('oOut').onclick=()=>{setSimMode(false);ownerOK=false;try{localStorage.removeItem(OREM);}catch(e){}oPick=false;$('tSim').style.display='none';showPane('pMon');ownerView();};
+// como abrir: tocar 5x na logo ou usar o endereço com #dono
+let lgN=0,lgT=0;
+document.querySelector('.brand svg').addEventListener('click',()=>{const n=Date.now();lgN=n-lgT<2500?lgN+1:1;lgT=n;if(lgN>=5){lgN=0;openOwner();}});
+if(location.hash==='#dono')openOwner();
+if(lsGet(OREM)==='1'&&lsGet(OKEY)){ownerOK=true;$('tSim').style.display='';ownerView();} // aparelho do dono reconhecido
+
+// terremotos manuais
+try{manualQ=JSON.parse(lsGet(MKEY)||'[]');}catch(e){manualQ=[];}
+const saveManual=()=>lsSet(MKEY,JSON.stringify(manualQ));
+function renderOwnerList(){
+  $('oList').innerHTML=manualQ.length?manualQ.map((q,i)=>'<div class="orow"><div><b>M '+q.mag.toFixed(1)+'</b> · '+esc(q.place)+'<small>'+tstr(q.t)+' · '+q.lat.toFixed(2)+', '+q.lon.toFixed(2)+' · prof. '+Math.round(q.depth)+' km'+(q.rev?' · revisão '+q.rev:'')+((q.obs&&q.obs.length)?' · '+q.obs.length+' intensidade(s)':'')+'</small></div><button class="btn" data-i="'+i+'">Remover</button></div>').join(''):'<div style="color:var(--mut)">Nenhum terremoto adicionado.</div>';
+  try{renderTargets();}catch(e){}
+}
+$('oList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const q=manualQ[+b.dataset.i];if(!q)return;
+  manualQ.splice(+b.dataset.i,1);saveManual();cat.delete(q.id);
+  const ev=events.get(q.id);if(ev){finish(ev);events.delete(q.id);}
+  process();renderOwnerList();
+});
+function addManual(now){
+  if(!ownerOK)return;
+  const mag=parseFloat($('oMag').value),dep=parseFloat($('oDep').value),la=parseFloat($('oLat').value),lo=parseFloat($('oLon').value);
+  const err=$('oErr');
+  if(!(mag>=0&&mag<=10)){err.textContent='Magnitude entre 0 e 10.';return;}
+  if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){err.textContent='Informe latitude e longitude válidas (ou escolha no mapa).';return;}
+  const w=now?Date.now():($('oWhen').value?Date.parse($('oWhen').value):Date.now());
+  if(isNaN(w)){err.textContent='Data inválida.';return;}
+  err.textContent='';
+  const q={id:'man_'+Date.now(),src:'Manual',lat:la,lon:lo,depth:Math.max(isNaN(dep)?10:dep,1),mag,t:w,place:$('oPlace').value.trim()||'Adicionado pelo dono',tsu:$('oTsu').checked,obs:(typeof oObsNew!=='undefined'?oObsNew:[]).slice(),rev:0,revs:[]};
+  if(typeof oObsNew!=='undefined')oObsNew=[];
+  if(now)q.pre=true;
+  manualQ.unshift(q);saveManual();ingest(q);process();renderOwnerList();
+  if(now){setView('osm');setFollow(true);lastFit=0;setTimeout(followTick,150);}
+}
+$('oAdd').onclick=()=>addManual(false);
+$('oNow').onclick=()=>addManual(true);
+$('oPick').onclick=()=>{oPick=!oPick;$('oPick').classList.toggle('on',oPick);$('oPick').textContent=oPick?'Clique no mapa…':'Escolher no mapa';if(oPick){setView('osm');setFollow(false);}};
+map.on('click',e=>{if(ownerOK&&oPick){$('oLat').value=e.latlng.lat.toFixed(3);$('oLon').value=e.latlng.lng.toFixed(3);oPick=false;$('oPick').classList.remove('on');$('oPick').textContent='Escolher no mapa';}});
+$('oClrTsu').onclick=()=>clearTsu();
+$('mapApply').onclick=()=>applyMap($('mapSel').value,$('gKey').value.trim());
+(function(){ // aplica o mapa salvo (ou a chave fixa no topo do arquivo)
+  let sv=null;try{sv=JSON.parse(lsGet('sfl_mapa')||'null');}catch(e){}
+  const key=GMAPS_KEY||(sv&&sv.k)||'',type=(sv&&sv.t&&sv.t!=='osm')?sv.t:(GMAPS_KEY?'roadmap':'osm');
+  if(sv){$('mapSel').value=sv.t||'osm';$('gKey').value=sv.k||'';}
+  if(type!=='osm'&&key)applyMap(type,key);
+})();
+
+/* ---------- Conector GlobalQuake (lê JSON de um endereço local) ---------- */
+let gqOn=false,gqBusy=false,gqErr=false,gqOk=null,gqN=0;
+try{const g=JSON.parse(lsGet(GQKEY)||'null');if(g){$('gqUrl').value=g.url||$('gqUrl').value;gqOn=!!g.on;}}catch(e){}
+function normGQ(o){
+  const g=(...k)=>{for(const x of k)if(o[x]!=null)return o[x];};
+  const la=+g('lat','latitude'),lo=+g('lon','lng','longitude'),mag=+g('mag','magnitude'),dep=+(g('depth','depth_km','depthKm')??10);
+  let t=g('time','origin','originTime','origin_time','timestamp','ts');
+  t=(typeof t==='string'&&isNaN(+t))?Date.parse(t):+t; if(t&&t<1e11)t*=1000;
+  if(![la,lo,mag,t].every(Number.isFinite))return null;
+  return {id:'gq_'+(g('id','uuid','eventId','event_id')??Math.round(t/1000)),src:'GlobalQuake',lat:la,lon:lo,depth:Math.max(dep||10,1),mag,t,place:g('place','region','location')||'GlobalQuake',quality:g('quality','qualityClass','quality_class')};
+}
+function gqIngest(arr){let n=0;arr.forEach(o=>{const q=o&&normGQ(o);if(q&&inSA(q.lat,q.lon)){ingest(q);n++;}});process();return n;}
+function renderGQ(){
+  $('gqToggle').textContent=gqOn?'Desconectar':'Conectar';
+  $('gqSt').textContent=!gqOn?'Desconectado.':gqErr?'Sem resposta do endereço. O GlobalQuake e a ponte estão abertos?':gqOk?'Conectado · '+gqN+' terremoto(s) lidos · '+gqOk.toLocaleTimeString('pt-BR'):'Conectando…';
+  setStatus();
+}
+async function pollGQ(){
+  if(!gqOn||gqBusy)return;gqBusy=true;
+  try{const j=await jf($('gqUrl').value.trim(),4000);gqN=gqIngest(Array.isArray(j)?j:(j.quakes||j.earthquakes||j.events||j.data||[]));gqErr=false;gqOk=new Date();}
+  catch(e){gqErr=true;}
+  gqBusy=false;renderGQ();
+}
+$('gqToggle').onclick=()=>{gqOn=!gqOn;lsSet(GQKEY,JSON.stringify({url:$('gqUrl').value.trim(),on:gqOn}));gqErr=false;gqOk=null;renderGQ();pollGQ();};
+$('gqImport').onclick=()=>{
+  try{const j=JSON.parse($('gqPaste').value);const n=gqIngest(Array.isArray(j)?j:(j.quakes||j.earthquakes||j.events||[j]));$('gqSt').textContent=n+' terremoto(s) importado(s).';}
+  catch(e){$('gqSt').textContent='JSON inválido.';}
+};
+setInterval(pollGQ,2000);renderGQ();
+
+/* ---------- Modo simulação (painel do dono) ---------- */
+let simOn=false,simPick=false;
+const sEl=id=>document.getElementById(id);
+function endSims(){for(const ev of events.values())if(ev.sim&&!ev.done)finish(ev);clearTsu();}
+function setSimMode(v){
+  simOn=v;sEl('sTog').checked=v;sEl('simBadge').classList.toggle('on',v);
+  if(!v){simPick=false;sEl('sPick').classList.remove('on');sEl('sPick').textContent='Escolher local no mapa';map.getContainer().style.cursor='';endSims();}
+}
+sEl('sTog').onchange=e=>setSimMode(e.target.checked);
+sEl('smag').oninput=e=>sEl('smv').textContent=(+e.target.value).toFixed(1);
+sEl('sdep').oninput=e=>sEl('sdv').textContent=e.target.value;
+function simQuake(la,lo){
+  if(!simOn)setSimMode(true);
+  const o={id:'sim_'+Date.now()+Math.random().toString(36).slice(2,6),src:'SIMULAÇÃO',lat:la,lon:lo,depth:+sEl('sdep').value,mag:+sEl('smag').value,t:Date.now(),place:'Terremoto simulado',pre:true};
+  const ev=addEvent(o);if(!ev)return;ev.sim=true;tsunami(ev);
+  setView('osm');setFollow(true);lastFit=0;setTimeout(followTick,150);
+}
+sEl('sPick').onclick=()=>{
+  simPick=!simPick;sEl('sPick').classList.toggle('on',simPick);
+  sEl('sPick').textContent=simPick?'Clique no mapa… (toque aqui p/ sair)':'Escolher local no mapa';
+  map.getContainer().style.cursor=simPick?'crosshair':'';
+  if(simPick){setView('osm');setFollow(false);}
+};
+map.on('click',e=>{if(simPick)simQuake(e.latlng.lat,e.latlng.lng);});
+sEl('sSA').onclick=()=>simQuake(BB.s+8+Math.random()*(BB.n-BB.s-16),BB.w+6+Math.random()*(BB.e-BB.w-12));
+sEl('sES').onclick=()=>simQuake(ESB.s+Math.random()*(ESB.n-ESB.s),ESB.w+Math.random()*(ESB.e-ESB.w));
+sEl('sEnd').onclick=endSims;
+
+/* ---------- Escala Shindo (JMA), intensidades registradas e revisões manuais ---------- */
+let scaleMode='mmi';try{scaleMode=localStorage.getItem('sfl_escala')||'mmi';}catch(e){}
+const MS=[[1,0],[2,0.8],[3,1.8],[4,2.9],[5,4.0],[6,5.2],[7,6.2],[8,6.8],[9,7.2],[10,7.6]]; // MMI -> intensidade instrumental JMA (aproximação)
+function mmiToSh(m){if(m<=1)return 0;for(let i=1;i<MS.length;i++)if(m<=MS[i][0]){const a=MS[i-1],b=MS[i];return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]);}return 7.6;}
+function shToMmi(x){if(x<=0)return 1;for(let i=1;i<MS.length;i++)if(x<=MS[i][1]){const a=MS[i-1],b=MS[i];return a[0]+(b[0]-a[0])*(x-a[1])/(b[1]-a[1]);}return 10;}
+const SHL=['0','1','2','3','4','5-','5+','6-','6+','7'];
+const SHC=['#c9d1db','#f2f2ff','#00aaff','#0041ff','#fae696','#ffe600','#ff9900','#ff2800','#a50021','#b40068'];
+const shIdx=x=>x<0.5?0:x<1.5?1:x<2.5?2:x<3.5?3:x<4.5?4:x<5?5:x<5.5?6:x<6?7:x<6.5?8:9;
+const shLabel=m=>SHL[shIdx(mmiToSh(m))],shColor=m=>SHC[shIdx(mmiToSh(m))];
+const txtOn=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#111':'#fff';};
+function stVis(l,ph){
+  if(!l)return{fill:'#1f3a5f',text:''};
+  if(ph!=='S')return{fill:'#f2c94c',text:''};
+  if(scaleMode==='shindo')return{fill:shColor(l),text:shLabel(l)};
+  return{fill:colorOf(l),text:ROM[clamp(Math.round(l),1,10)]};
+}
+function intIcon(m,reg){ // marcador de intensidade (triângulo na MMI, bolinha no Shindo)
+  const sh=scaleMode==='shindo',fill=sh?shColor(m):colorOf(m),tx=sh?shLabel(m):ROM[clamp(Math.round(m),1,10)],size=reg?32:22,sw=reg?2.6:1.3;
+  const shape=sh?'<circle cx="12" cy="12" r="10.5" fill="'+fill+'" stroke="#fff" stroke-width="'+sw+'"/>':'<polygon points="12,1.5 23,22 1,22" fill="'+fill+'" stroke="#fff" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+  return L.divIcon({className:'',html:'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24">'+shape+'<text x="12" y="'+(sh?15.5:19)+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="'+(tx.length>=2?7:9)+'" fill="'+txtOn(fill)+'">'+tx+'</text></svg>',iconSize:[size,size],iconAnchor:[size/2,size/2]});
+}
+const scaleBtn=document.getElementById('scaleBtn');
+const epiMmi=q=>clamp(1.5*q.mag-1.2-1.6*Math.log10(Math.max(q.depth||10,10)/10),1,10);
+function maxIntTxt(q){const m=q.mmi!=null?q.mmi:epiMmi(q);return 'MMI '+m.toFixed(1)+' · Shindo '+shLabel(m)+' ('+(q.mmi!=null?'USGS':'estimada')+')';}
+function drawFinal(ev){ // resultado final: X + intensidade de cada estação, sem ondas
+  if(ev.fg&&map.hasLayer(ev.fg))map.removeLayer(ev.fg);
+  const g=L.layerGroup(),pts=[[ev.lat,ev.lon]];let mx=0;
+  stations.forEach(s=>{
+    const m=mmiAt(ev.mag,Math.hypot(hav(ev.lat,ev.lon,s.lat,s.lon),ev.depth));
+    if(m<1.5)return;if(m>mx)mx=m;pts.push([s.lat,s.lon]);
+    L.marker([s.lat,s.lon],{icon:intIcon(m,false),zIndexOffset:300}).bindTooltip(s.net+'.'+s.sta+' · MMI '+m.toFixed(1)+' · Shindo '+shLabel(m)).addTo(g);
+  });
+  (ev.obs||[]).forEach(o=>{pts.push([o.lat,o.lon]);L.marker([o.lat,o.lon],{icon:intIcon(o.m,true),zIndexOffset:400}).bindTooltip((o.name||'Registrada')+' · '+o.label).addTo(g);});
+  g.addTo(map);ev.fg=g;ev.fpts=pts;ev.fgN=stations.length;ev.maxStM=mx;
+  if(!ev.fit){ev.fit=true;if(follow){if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:8});else map.setView([ev.lat,ev.lon],7);}}
+}
+const obsG=L.layerGroup().addTo(map);let obsSig='';
+const focusG=L.layerGroup();let focusQ=null;
+const fBox=document.getElementById('focusBox');
+function renderObs(){ // intensidades registradas dos tremores manuais ativos
+  const act=manualQ.filter(q=>{const ev=events.get(q.id);return ev&&!ev.done&&q.obs&&q.obs.length&&!(focusQ&&focusQ.id===q.id);});
+  const sig=scaleMode+'|'+act.map(q=>q.id+':'+q.obs.length+':'+q.rev).join(',');
+  if(sig===obsSig)return;obsSig=sig;obsG.clearLayers();
+  act.forEach(q=>q.obs.forEach(o=>L.marker([o.lat,o.lon],{icon:intIcon(o.m,true),zIndexOffset:300}).bindTooltip((o.name||'Registrada')+' · '+o.label).addTo(obsG)));
+}
+setInterval(renderObs,1000);
+function showQuake(q,keep){ // todas as intensidades + X do epicentro
+  focusG.clearLayers();focusQ=q;
+  if(!keep){setView('osm');setFollow(false);}
+  const pts=[];let n=0;
+  stations.forEach(s=>{
+    const m=mmiAt(q.mag,Math.hypot(hav(q.lat,q.lon,s.lat,s.lon),q.depth));
+    if(m<1.5)return;n++;pts.push([s.lat,s.lon]);
+    L.marker([s.lat,s.lon],{icon:intIcon(m,false),zIndexOffset:200}).bindTooltip(s.net+'.'+s.sta+' · estimado MMI '+m.toFixed(1)+' · Shindo '+shLabel(m)).addTo(focusG);
+  });
+  (q.obs||[]).forEach(o=>{pts.push([o.lat,o.lon]);L.marker([o.lat,o.lon],{icon:intIcon(o.m,true),zIndexOffset:400}).bindTooltip((o.name||'Registrada')+' · '+o.label+' (MMI '+o.m.toFixed(1)+')').addTo(focusG);});
+  L.marker([q.lat,q.lon],{icon:L.divIcon({className:'',html:'<div class="xm">X</div>',iconSize:[32,32],iconAnchor:[16,16]}),interactive:false,zIndexOffset:1000}).addTo(focusG);
+  pts.push([q.lat,q.lon]);focusG.addTo(map);
+  document.getElementById('fTitle').textContent='M '+q.mag.toFixed(1)+' · '+(q.place||'');
+  document.getElementById('fInfo').textContent=n+' estação(ões) com intensidade estimada · '+((q.obs||[]).length)+' registrada(s) · máx.: '+maxIntTxt(q)+' · X = epicentro';
+  fBox.style.display='flex';
+  if(!keep){if(pts.length>1)map.fitBounds(L.latLngBounds(pts).pad(0.1),{maxZoom:9});else map.setView([q.lat,q.lon],q.global?5:8);}
+}
+function focusClose(){focusG.clearLayers();if(map.hasLayer(focusG))map.removeLayer(focusG);focusQ=null;fBox.style.display='none';obsSig='';}
+document.getElementById('fClose').onclick=focusClose;
+document.getElementById('esReal').addEventListener('click',e=>{
+  const r=e.target.closest('.row2');if(!r)return;const q=esReal[+r.dataset.i];
+  if(q)showQuake({id:'es_'+r.dataset.i,lat:q.lat,lon:q.lon,depth:Math.max(q.depth||10,1),mag:q.mag||0,place:q.place,t:q.t,obs:[]});
+});
+function applyScale(){
+  document.body.classList.toggle('shindo',scaleMode==='shindo');scaleBtn.textContent='Escala: '+(scaleMode==='shindo'?'Shindo':'MMI');
+  try{localStorage.setItem('sfl_escala',scaleMode);}catch(e){}
+  stations.forEach(s=>s.cur=-1);obsSig='';renderObs();for(const ev of events.values())if(ev.fg){if(map.hasLayer(ev.fg))map.removeLayer(ev.fg);ev.fg=null;ev.fgN=undefined;}if(focusQ)showQuake(focusQ,true);
+}
+scaleBtn.onclick=()=>{scaleMode=scaleMode==='mmi'?'shindo':'mmi';applyScale();};
+
+/* painel do dono: intensidades e revisões */
+var oObsNew=[],pickT=null;
+const curQ=()=>{const t=$('oTarget').value;return t==='new'?null:(manualQ.find(q=>q.id===t)||null);};
+const getObs=()=>{const q=curQ();return q?(q.obs=q.obs||[]):oObsNew;};
+function renderTargets(){
+  const sel=$('oTarget'),old=sel.value;
+  sel.innerHTML='<option value="new">Novo terremoto (formulário acima)</option>'+manualQ.map(q=>'<option value="'+q.id+'">M '+q.mag.toFixed(1)+' · '+esc(q.place)+' · '+tstr(q.t)+'</option>').join('');
+  sel.value=[...sel.options].some(o=>o.value===old)?old:'new';
+  fillRev();renderObsList();
+}
+function fillRev(){const q=curQ();$('rMag').value=q?q.mag:'';$('rDep').value=q?Math.round(q.depth):'';$('rLat').value=q?q.lat.toFixed(3):'';$('rLon').value=q?q.lon.toFixed(3):'';}
+function renderObsList(){
+  const a=getObs();
+  $('oiList').innerHTML=a.length?a.map((o,i)=>'<div class="orow"><div><b>'+esc(o.label)+'</b> · '+esc(o.name||'Ponto')+'<small>'+o.lat.toFixed(3)+', '+o.lon.toFixed(3)+'</small></div><button class="btn" data-i="'+i+'">Remover</button></div>').join(''):'<div style="color:var(--mut)">Nenhuma intensidade adicionada.</div>';
+}
+$('oTarget').onchange=()=>{fillRev();renderObsList();};
+function parseIntensity(scale,t){
+  t=String(t).trim().toUpperCase().replace('−','-').replace('＋','+').replace('弱','-').replace('強','+');
+  if(scale==='shindo'){const i=SHL.indexOf(t);if(i<0)return null;return{m:shToMmi([0.3,1,2,3,4,4.75,5.25,5.75,6.25,7][i]),label:SHL[i]};}
+  const RM={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10};
+  const v=RM[t]!=null?RM[t]:parseFloat(t.replace(',','.'));
+  return(v>=1&&v<=10)?{m:v,label:RM[t]!=null?t:String(v)}:null;
+}
+function endPick(){pickT=null;['oiPick','rPick'].forEach(id=>{$(id).classList.remove('on');$(id).textContent='Escolher no mapa';});}
+function startPick(t,btn){
+  const was=pickT===t;endPick();oPick=false;$('oPick').classList.remove('on');$('oPick').textContent='Escolher no mapa';
+  if(was)return;pickT=t;btn.classList.add('on');btn.textContent='Clique no mapa…';setView('osm');setFollow(false);
+}
+$('oiPick').onclick=()=>startPick('oi',$('oiPick'));
+$('rPick').onclick=()=>startPick('r',$('rPick'));
+map.on('click',e=>{
+  if(!ownerOK||!pickT)return;
+  const f=pickT==='oi'?['oiLat','oiLon']:['rLat','rLon'];
+  $(f[0]).value=e.latlng.lat.toFixed(3);$(f[1]).value=e.latlng.lng.toFixed(3);endPick();
+});
+$('oiAdd').onclick=()=>{
+  if(!ownerOK)return;const err=$('oiErr');
+  const la=parseFloat($('oiLat').value),lo=parseFloat($('oiLon').value),p=parseIntensity($('oScale').value,$('oInt').value);
+  if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){err.textContent='Informe latitude e longitude (ou escolha no mapa).';return;}
+  if(!p){err.textContent=$('oScale').value==='shindo'?'Shindo válido: 0, 1, 2, 3, 4, 5-, 5+, 6-, 6+ ou 7.':'MMI válido: 1 a 10 ou I a X.';return;}
+  err.textContent='';
+  getObs().push({lat:la,lon:lo,m:p.m,label:($('oScale').value==='shindo'?'Shindo ':'MMI ')+p.label,name:$('oiName').value.trim()});
+  const q=curQ();if(q)saveManual();
+  renderObsList();renderOwnerList();obsSig='';renderObs();if(q&&focusQ&&focusQ.id===q.id)showQuake(q,true);
+};
+$('oiList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  getObs().splice(+b.dataset.i,1);const q=curQ();if(q)saveManual();
+  renderObsList();renderOwnerList();obsSig='';renderObs();if(q&&focusQ&&focusQ.id===q.id)showQuake(q,true);
+});
+function applyRevision(q,p){ // revisão manual: muda epicentro, ondas P e S, magnitude e profundidade
+  q.rev=(q.rev||0)+1;q.revs=q.revs||[];q.revs.push({n:q.rev,t:Date.now(),lat:p.lat,lon:p.lon,mag:p.mag,depth:p.depth});
+  Object.assign(q,{lat:p.lat,lon:p.lon,mag:p.mag,depth:p.depth});saveManual();
+  const ev=events.get(q.id);
+  if(ev&&!ev.done){
+    const el=Date.now()-ev.t,dur=(3+7*clamp((q.mag-4)/3.5,0,1))*60000;
+    Object.assign(ev,{lat:q.lat,lon:q.lon,depth:q.depth,mag:q.mag,dur,cn:-1,rev:q.rev});
+    ev.fadeAt=ev.final?el+FINAL_SHOW:Math.max(dur,el+60000);ev.waveEnd=ev.fadeAt+FADE;ev.xGone=false;
+    if(ev.final)ev.fgN=undefined; // redesenha o resultado final com os novos dados
+    else if(!ev.wavesOn){ev.wavesOn=true;ev.P.addTo(map);ev.S.addTo(map);}
+    ev.P.setLatLng([q.lat,q.lon]);ev.S.setLatLng([q.lat,q.lon]);
+    ev.P.setStyle({opacity:1});ev.S.setStyle({opacity:1,fillOpacity:.06});
+    setEst(ev,{lat:q.lat,lon:q.lon,depth:q.depth});if(ev.X)ev.X.setOpacity(1);
+    minorSnd('update');
+  }
+  if(focusQ&&focusQ.id===q.id)showQuake(q,true);
+  renderOwnerList();
+}
+$('rApply').onclick=()=>{
+  if(!ownerOK)return;const q=curQ(),err=$('rErr');
+  if(!q){err.textContent='Escolha um tremor manual em "Aplicar em".';return;}
+  const g=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v;};
+  const mag=g('rMag',q.mag),dep=Math.max(g('rDep',q.depth),1),la=g('rLat',q.lat),lo=g('rLon',q.lon);
+  if(!(mag>=0&&mag<=10)||!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){err.textContent='Valores inválidos.';return;}
+  err.textContent='';applyRevision(q,{lat:la,lon:lo,mag,depth:dep});
+};
+applyScale();renderTargets();
+
+/* ---------- Contagem regressiva e intensidade no seu local ---------- */
+let myLoc={lat:-20.12,lon:-40.31,name:'Serra, ES (padrão)'};
+try{const d=JSON.parse(localStorage.getItem('sfl_loc')||'null');if(d&&typeof d.lat==='number'&&typeof d.lon==='number')myLoc=d;}catch(e){}
+const youMk=L.circleMarker([myLoc.lat,myLoc.lon],{radius:6,color:'#fff',weight:2,fillColor:'#2f6bff',fillOpacity:1}).bindTooltip('Seu local').addTo(map);
+function setLoc(l){myLoc=l;youMk.setLatLng([l.lat,l.lon]);try{localStorage.setItem('sfl_loc',JSON.stringify(l));}catch(e){}}
+document.getElementById('eGeo').onclick=()=>{
+  const el=document.getElementById('eLoc');
+  if(!navigator.geolocation){el.textContent='GPS indisponível';return;}
+  el.textContent='buscando…';
+  navigator.geolocation.getCurrentPosition(p=>{setLoc({lat:p.coords.latitude,lon:p.coords.longitude,name:'Sua localização'});el.textContent='';},()=>{el.textContent='permissão negada';},{timeout:10000,maximumAge:60000});
+};
+const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const MMID=['','Imperceptível','Fraco','Leve','Leve a moderado','Moderado','Forte','Muito forte','Severo','Violento','Extremo'];
+const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function eewTick(){
+  const box=document.getElementById('eew'),t=Date.now();
+  let best=null,bs=1e18;
+  for(const ev of events.values()){
+    if(ev.done||ev.final)continue;
+    const h=Math.hypot(hav(ev.lat,ev.lon,myLoc.lat,myLoc.lon),ev.depth),m=mmiAt(ev.mag,h);
+    if(m<1)continue;
+    const el=t-ev.t,tP=h/VP*1000,tS=h/VS*1000,end=tS+(3+7*clamp((m-2)/6,0,1))*60000;
+    if(el>end)continue;
+    const rem=tS-el,score=rem>0?rem:1e12-m*1e6;
+    if(score<bs){bs=score;best={ev,m,el,tP,tS,end};}
+  }
+  if(!document.getElementById('eLoc').textContent.match(/buscando|negada|indispon/))document.getElementById('eLoc').textContent=myLoc.name;
+  if(!best){box.style.display='none';return;}
+  box.style.display='block';
+  const {ev,m,el,tP,tS,end}=best, r=Math.max(0,Math.min(10,Math.round(m)));
+  if(m>=3){
+    if(tS-el>0&&tS-el<=10000&&!ev.cdDone){ev.cdDone=true;minorSnd('countdown',true);}
+    if(el>=tS&&!ev.feltDone){ev.feltDone=true;minorSnd(m>=5?'felt_strong':'felt',true);}
+  }
+  document.getElementById('eP').textContent=el<tP?cd(tP-el):'chegou';
+  document.getElementById('eS').textContent=el<tS?cd(tS-el):'chegou';
+  document.querySelector('#eS').previousElementSibling.textContent=el<tS?'Onda S em':'Tremor termina em';
+  if(el>=tS)document.getElementById('eS').textContent=cd(end-el);
+  document.getElementById('eI').textContent=scaleMode==='shindo'?'Shindo '+shLabel(m):'MMI '+m.toFixed(1);
+  document.getElementById('eD').textContent=(ROM[r]?ROM[r]+' · ':'')+(MMID[r]||'')+' (estimativa)';
+  document.getElementById('eEv').textContent='M '+ev.mag.toFixed(1)+' · '+ev.place+' ('+ev.src+')';
+  box.style.borderColor=m<2?'#f2c94c':colorOf(m);
+}
+setInterval(eewTick,250);
+
+/* ---------- Tsunami (somente simulação) ---------- */
+// costa simplificada da América do Sul (aproximada): do Pacífico no Panamá, ao redor do sul, até o Caribe
+const COAST=[[7.2,-77.9],[5.0,-77.5],[3.9,-77.1],[1.8,-78.8],[0.97,-79.65],[-1.0,-80.9],[-2.2,-81.0],[-3.4,-80.2],[-4.6,-81.3],[-5.1,-81.1],[-6.85,-79.95],[-8.1,-79.05],[-9.1,-78.6],[-10.7,-77.9],[-12.05,-77.2],[-13.7,-76.2],[-15.35,-75.15],[-16.6,-72.7],[-17.6,-71.3],[-18.5,-70.3],[-20.2,-70.15],[-22.1,-70.2],[-23.65,-70.4],[-25.4,-70.5],[-27.07,-70.85],[-29.95,-71.35],[-31.9,-71.5],[-33.05,-71.65],[-34.4,-72.0],[-36.8,-73.1],[-37.6,-73.65],[-39.85,-73.4],[-42.0,-74.0],[-43.8,-74.3],[-46.5,-75.5],[-50.0,-75.6],[-53.5,-74.3],[-54.7,-71.0],[-55.9,-67.3],[-54.9,-65.2],[-54.0,-65.0],[-52.4,-68.4],[-51.6,-69.0],[-49.3,-67.7],[-47.75,-65.9],[-45.85,-67.5],[-43.3,-65.1],[-40.8,-62.99],[-38.7,-62.3],[-38.0,-57.5],[-36.3,-56.7],[-34.9,-56.2],[-34.95,-54.95],[-33.7,-53.45],[-32.03,-52.1],[-29.98,-50.13],[-28.5,-48.8],[-27.6,-48.5],[-26.3,-48.6],[-25.5,-48.5],[-24.7,-47.5],[-23.97,-46.3],[-23.4,-44.8],[-22.95,-43.2],[-22.9,-42.0],[-22.04,-41.05],[-21.1,-40.95],[-20.67,-40.5],[-20.3,-40.28],[-19.8,-40.1],[-19.65,-39.82],[-18.7,-39.85],[-18.1,-39.55],[-17.7,-39.2],[-16.45,-39.05],[-14.8,-39.0],[-13.0,-38.5],[-10.9,-37.05],[-9.67,-35.7],[-8.05,-34.85],[-7.1,-34.8],[-5.8,-35.2],[-3.7,-38.5],[-2.9,-40.85],[-2.9,-41.8],[-2.5,-44.3],[-0.6,-47.35],[0.0,-49.0],[1.7,-50.0],[4.0,-51.6],[4.9,-52.3],[5.9,-55.2],[6.8,-58.2],[8.6,-60.9],[10.6,-61.9],[10.6,-66.9],[10.7,-71.6],[12.4,-71.6],[11.0,-74.8],[10.4,-75.5],[8.6,-76.9]];
+const COASTD=[];
+(function(){for(let i=0;i<COAST.length-1;i++){const a=COAST[i],b=COAST[i+1],n=Math.max(1,Math.ceil(hav(a[0],a[1],b[0],b[1])/40));for(let k=0;k<n;k++)COASTD.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);}COASTD.push(COAST[COAST.length-1]);})();
+const tsuList=[];
+function tsunami(ev){
+  if(ev.mag<6.8||ev.depth>100)return;
+  let dmin=1e9;const d=COASTD.map(p=>{const x=hav(ev.lat,ev.lon,p[0],p[1]);if(x<dmin)dmin=x;return x;});
+  if(dmin>120)return; // epicentro precisa estar perto da costa
+  const H0=3*Math.pow(10,0.6*(ev.mag-7.5)),df=clamp(1-(ev.depth-20)/160,0.15,1);
+  const col=h=>h>=6?'#ff4fa3':h>=3?'#e02020':h>=1?'#ffd400':null;
+  const g=L.layerGroup();let maxH=0;
+  for(let i=0;i<COASTD.length-1;i++){
+    const h=H0*df*Math.pow(80/((d[i]+d[i+1])/2+80),1.2),c=col(h);if(!c)continue;
+    if(h>maxH)maxH=h;
+    L.polyline([COASTD[i],COASTD[i+1]],{className:'tsu-line',color:c,weight:6,opacity:.95,lineCap:'round',interactive:false}).addTo(g);
+  }
+  if(!maxH)return;
+  const showAt=ev.t+clamp(300000-(ev.mag-6.8)*60000,180000,300000); // alerta de tsunami 3 a 5 min depois do tremor forte
+  tsuList.push({ev,g,dmin,maxH,showAt,shown:false,until:showAt+30*60000});
+}
+function clearTsu(simOnly){for(let i=tsuList.length-1;i>=0;i--){map.removeLayer(tsuList[i].g);tsuList.splice(i,1);}}
+function tsuTick(){
+  const box=document.getElementById('tsu'),t=Date.now();
+  for(let i=tsuList.length-1;i>=0;i--)if(t>tsuList[i].until){map.removeLayer(tsuList[i].g);tsuList.splice(i,1);}
+  tsuList.forEach(q=>{if(!q.shown&&t>=q.showAt){q.shown=true;q.g.addTo(map);}});
+  const shown=tsuList.filter(q=>q.shown);
+  if(!shown.length){box.style.display='none';return;}
+  const x=shown[shown.length-1],eta=x.dmin/0.2*1000-(t-x.ev.t);
+  box.style.display='block';
+  document.getElementById('tsuEta').textContent=eta>0?cd(eta):'já chegou';
+  document.getElementById('tsuMax').textContent='Altura máxima estimada: '+x.maxH.toFixed(1)+' m · emitido '+Math.round((x.showAt-x.ev.t)/60000)+' min após o tremor';
+}
+setInterval(tsuTick,500);
+/* ---------- Tela cheia ---------- */
+const fsBtn=document.getElementById('fsBtn'),fsD=document;
+if(!(fsD.fullscreenEnabled||fsD.webkitFullscreenEnabled))fsBtn.style.display='none';
+fsBtn.onclick=()=>{
+  if(fsD.fullscreenElement||fsD.webkitFullscreenElement)(fsD.exitFullscreen||fsD.webkitExitFullscreen).call(fsD);
+  else{const e=fsD.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e);}
+};
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>fsD.addEventListener(n,()=>{fsBtn.textContent=(fsD.fullscreenElement||fsD.webkitFullscreenElement)?'Sair da tela cheia':'Tela cheia';setTimeout(()=>map.invalidateSize(),150);}));
+
+/* ---------- Alerta por voz e sirene ---------- */
+const ALERT_MMI=5; // regiões com MMI estimado ≥ 5 e onda S já chegada entram no alerta
+const REG=("Espírito Santo|-19.6|-40.6|Brasil;Rio de Janeiro|-22.2|-42.7|Brasil;Minas Gerais|-18.5|-44.5|Brasil;Bahia|-12.9|-41.7|Brasil;São Paulo|-22.3|-48.5|Brasil;Paraná|-24.6|-51.5|Brasil;Santa Catarina|-27.3|-50.5|Brasil;Rio Grande do Sul|-29.8|-53.5|Brasil;Mato Grosso do Sul|-20.5|-54.8|Brasil;Mato Grosso|-13.0|-55.9|Brasil;Goiás|-15.9|-49.8|Brasil;Distrito Federal|-15.8|-47.9|Brasil;Tocantins|-10.2|-48.3|Brasil;Maranhão|-5.0|-45.3|Brasil;Piauí|-7.7|-42.7|Brasil;Ceará|-5.2|-39.3|Brasil;Rio Grande do Norte|-5.8|-36.6|Brasil;Paraíba|-7.2|-36.8|Brasil;Pernambuco|-8.3|-37.9|Brasil;Alagoas|-9.6|-36.6|Brasil;Sergipe|-10.6|-37.4|Brasil;Pará|-3.8|-52.0|Brasil;Amazonas|-4.2|-64.0|Brasil;Acre|-9.0|-70.5|Brasil;Rondônia|-10.9|-62.8|Brasil;Roraima|2.1|-61.4|Brasil;Amapá|1.4|-51.8|Brasil;"
++"Arica y Parinacota|-18.5|-69.5|Chile;Tarapacá|-20.2|-69.5|Chile;Antofagasta|-23.7|-69.3|Chile;Atacama|-27.5|-70.0|Chile;Coquimbo|-30.5|-70.8|Chile;Valparaíso|-32.9|-71.0|Chile;Região Metropolitana de Santiago|-33.5|-70.65|Chile;O'Higgins|-34.5|-71.0|Chile;Maule|-35.5|-71.4|Chile;Ñuble|-36.6|-72.0|Chile;Biobío|-37.5|-72.4|Chile;Araucanía|-38.7|-72.3|Chile;Los Ríos|-39.9|-72.6|Chile;Los Lagos|-41.9|-73.0|Chile;Aysén|-46.0|-73.5|Chile;Magallanes|-52.5|-71.0|Chile;"
++"Jujuy|-23.3|-65.7|Argentina;Salta|-24.8|-65.4|Argentina;Tucumán|-26.9|-65.3|Argentina;Catamarca|-27.5|-66.5|Argentina;La Rioja|-29.4|-66.9|Argentina;San Juan|-31.5|-68.5|Argentina;Mendoza|-34.6|-68.5|Argentina;San Luis|-33.3|-66.3|Argentina;Córdoba|-31.4|-64.2|Argentina;Santiago del Estero|-27.8|-63.3|Argentina;Chaco|-26.5|-60.5|Argentina;Misiones|-27.0|-54.7|Argentina;Buenos Aires|-36.5|-60.0|Argentina;Neuquén|-38.9|-70.0|Argentina;Río Negro|-40.0|-67.5|Argentina;Chubut|-43.7|-68.5|Argentina;Santa Cruz|-48.8|-70.0|Argentina;Terra do Fogo|-54.2|-67.8|Argentina;Santa Fe|-31.0|-60.9|Argentina;Entre Ríos|-32.0|-59.2|Argentina;La Pampa|-37.0|-65.5|Argentina;"
++"Lima|-12.0|-76.8|Peru;Arequipa|-15.8|-72.7|Peru;Cusco|-13.5|-72.0|Peru;Piura|-5.2|-80.2|Peru;Tumbes|-3.6|-80.4|Peru;La Libertad|-8.0|-78.5|Peru;Áncash|-9.5|-77.7|Peru;Ica|-14.1|-75.7|Peru;Ayacucho|-13.5|-74.2|Peru;Tacna|-17.8|-70.3|Peru;Moquegua|-16.8|-70.9|Peru;Puno|-15.0|-70.0|Peru;Loreto|-4.5|-74.5|Peru;Cajamarca|-6.5|-78.8|Peru;Junín|-11.5|-75.0|Peru;"
++"Esmeraldas|0.9|-79.7|Equador;Pichincha|-0.2|-78.5|Equador;Manabí|-1.0|-80.2|Equador;Guayas|-2.2|-79.9|Equador;Azuay|-2.9|-79.0|Equador;Loja|-4.0|-79.5|Equador;"
++"Nariño|1.3|-77.8|Colômbia;Cauca|2.3|-76.8|Colômbia;Valle del Cauca|3.8|-76.6|Colômbia;Chocó|5.7|-76.7|Colômbia;Antioquia|6.7|-75.5|Colômbia;Bogotá|4.7|-74.1|Colômbia;Santander|6.7|-73.1|Colômbia;Huila|2.5|-75.6|Colômbia;"
++"La Paz|-16.0|-68.1|Bolívia;Santa Cruz|-17.8|-63.2|Bolívia;Cochabamba|-17.4|-66.2|Bolívia;Potosí|-20.6|-66.8|Bolívia;Tarija|-21.5|-64.7|Bolívia;Oruro|-18.0|-67.1|Bolívia;Chuquisaca|-20.0|-64.0|Bolívia;"
++"Paraguai|-23.4|-58.4|;Uruguai|-32.8|-56.0|;Mérida e Táchira|8.6|-71.5|Venezuela;Caracas|10.5|-66.9|Venezuela;Zulia|10.0|-72.0|Venezuela;Bolívar|6.5|-63.0|Venezuela;Guiana|4.9|-58.9|;Suriname|4.0|-56.0|;Guiana Francesa|4.0|-53.0|").split(';').map(x=>{const p=x.split('|');return{n:p[0],la:+p[1],lo:+p[2],c:p[3]||''};});
+let voiceOn=false,soundOn=false,actx=null,alertQ=[],alertBusy=false;
+try{voiceOn=localStorage.getItem('sfl_voz')==='1';soundOn=localStorage.getItem('sfl_som')==='1';}catch(e){}
+const vozBtn=document.getElementById('vozBtn');
+const sndBtn=document.getElementById('sndBtn');
+function vozLabel(){vozBtn.textContent='Alerta de voz: '+(voiceOn?'ligado':'desligado');vozBtn.style.background=voiceOn?'#eb5757':'';sndBtn.textContent='Sons: '+(soundOn?'ligado':'desligado');sndBtn.style.background=soundOn?'#eb5757':'';}
+function ac(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx;}
+const once=f=>{let d=false;return()=>{if(!d){d=true;f();}};};
+function playSiren(ms,done){ // sirene de 5 segundos (dois tons alternados)
+  const c=ac();if(!c){done();return;}
+  const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime,d=ms/1000;
+  o.type='square';g.gain.value=0.16;
+  for(let i=0;i<d*2;i++)o.frequency.setValueAtTime(i%2?760:1040,t0+i*0.5);
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d);
+  const f=once(done);o.onended=f;setTimeout(f,ms+800);
+}
+function speak(text,done){
+  const f=once(done);
+  if(!('speechSynthesis' in window)){f();return;}
+  const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=0.95;
+  const v=speechSynthesis.getVoices().find(x=>/pt-BR/i.test(x.lang));if(v)u.voice=v;
+  u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,25000);
+}
+const bootT=Date.now();
+let soundPack='jq';try{soundPack=localStorage.getItem('sfl_pacote')||'jq';}catch(e){}
+const JQ_SONS=['found','level_1','level_2']; // sons gravados do JQuake
+const sndName=n=>(soundPack==='jq'&&JQ_SONS.includes(n))?'jq_'+n:n;
+$('packSel').value=soundPack;
+$('packSel').onchange=e=>{soundPack=e.target.value;try{localStorage.setItem('sfl_pacote',soundPack);}catch(e){}};
+$('packTest').onclick=()=>{ac();playSnd('found',()=>{});};
+let lastMinor=0;
+function playSnd(name,done){ // toca um som do GlobalQuake (pasta sons/)
+  const f=once(done);
+  try{const a=makeAudio(name);a.onended=f;a.onerror=f;a.play().catch(f);setTimeout(f,6000);}catch(e){f();}
+}
+function minorSnd(name,force){ // sons curtos de acompanhamento
+  if(!soundOn||Date.now()-bootT<8000)return;
+  if(!force&&(alertBusy||Date.now()-lastMinor<1500))return;
+  lastMinor=Date.now();
+  try{const a=makeAudio(name);a.play().catch(()=>{});}catch(e){}
+}
+function runQ(){
+  if(alertBusy||!alertQ.length)return;
+  alertBusy=true;const it=alertQ.shift();
+  const end=()=>{alertBusy=false;runQ();},sp=()=>voiceOn?speak(it.txt,end):end();
+  soundOn?playSnd(it.snd,sp):sp();
+}
+function queueAlert(ev,reg){
+  if(!voiceOn&&!soundOn)return;
+  const nm=reg.slice(0,6).map(x=>x.r.n+(x.r.c?', '+x.r.c:'')).join('; ');
+  alertQ=[{snd:reg[0].m>=6?'eew_warning':'intensify',txt:(ev.sim?'Simulação. ':'')+'Alerta de terremoto para as regiões seguintes: '+nm+(reg.length>6?'; e mais '+(reg.length-6)+' regiões':'')+'.'}]; // alerta novo substitui o pendente
+  runQ();
+}
+vozBtn.onclick=()=>{
+  voiceOn=!voiceOn;try{localStorage.setItem('sfl_voz',voiceOn?'1':'0');}catch(e){}
+  vozLabel();
+  if(voiceOn){ac();speak('Alerta de voz ativado',()=>{});}else if('speechSynthesis' in window)speechSynthesis.cancel();
+};
+sndBtn.onclick=()=>{
+  soundOn=!soundOn;try{localStorage.setItem('sfl_som',soundOn?'1':'0');}catch(e){}
+  vozLabel();if(soundOn){ac();playSnd('found',()=>{});}
+};
+document.addEventListener('pointerdown',()=>{if(voiceOn||soundOn)ac();},{once:true});
+vozLabel();
+
+/* ---------- Configurações, modo cinema e painel de sons ---------- */
+let cinema=false,cinemaSec=90,cinCur=null,cinSince=0,cinNew=false,cinIdx=0,cinTotal=0;
+try{const c=JSON.parse(localStorage.getItem('sfl_cinema')||'null');if(c){cinema=!!c.on;cinemaSec=clamp(+c.sec||90,10,600);}}catch(e){}
+function saveCinema(){try{localStorage.setItem('sfl_cinema',JSON.stringify({on:cinema,sec:cinemaSec}));}catch(e){}}
+function cinemaPick(){ // com 2+ tremores ativos: foca o mais antigo por N segundos, depois o próximo, e repete
+  if(!cinema)return null;
+  const now=Date.now();
+  const list=[...events.values()].filter(e=>!e.done&&!e.pre&&(e.wavesOn||e.final)&&now-e.t<=e.fadeAt+FADE).sort((a,b)=>a.t-b.t);
+  if(list.length<2){cinCur=null;return null;}
+  const i=list.indexOf(cinCur);
+  if(i<0){cinCur=list[0];cinSince=now;cinNew=true;}
+  else if(now-cinSince>=cinemaSec*1000){cinCur=list[(i+1)%list.length];cinSince=now;cinNew=true;}
+  cinIdx=list.indexOf(cinCur);cinTotal=list.length;
+  return cinCur;
+}
+const cineTag=document.getElementById('cineTag');
+setInterval(()=>{
+  if(!cinema||!cinCur||cinCur.done||!follow){cineTag.style.display='none';return;}
+  const left=Math.max(0,Math.ceil((cinemaSec*1000-(Date.now()-cinSince))/1000));
+  cineTag.style.display='block';
+  cineTag.textContent='Cinema · '+(cinIdx+1)+'/'+cinTotal+' · M '+cinCur.mag.toFixed(1)+' · '+(cinCur.place||'')+' · próximo em '+left+' s';
+},500);
+
+const cfgPanel=document.getElementById('cfgPanel');
+function cfgRefresh(){
+  const on=v=>v?'Ligado':'Desligado';
+  $('cCin').textContent=on(cinema);$('cCin').classList.toggle('on',cinema);
+  $('cSec').value=cinemaSec;
+  $('cSnd').textContent=on(soundOn);$('cSnd').classList.toggle('on',soundOn);
+  $('cVoz').textContent=on(voiceOn);$('cVoz').classList.toggle('on',voiceOn);
+  $('cEsc').textContent=scaleMode==='shindo'?'Shindo':'MMI';
+  $('cTema').textContent=dark?'Escuro':'Claro';
+  $('cZoom').textContent=on(follow);$('cZoom').classList.toggle('on',follow);
+}
+$('cfgBtn').onclick=()=>{const open=cfgPanel.style.display!=='block';cfgPanel.style.display=open?'block':'none';if(open)cfgRefresh();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){cfgPanel.style.display='none';$('sndPanel').style.display='none';}});
+$('cCin').onclick=()=>{cinema=!cinema;if(!cinema)cinCur=null;saveCinema();cfgRefresh();};
+$('cSec').onchange=e=>{cinemaSec=clamp(+e.target.value||90,10,600);saveCinema();cfgRefresh();};
+$('cSnd').onclick=()=>{sndBtn.click();cfgRefresh();};
+$('cVoz').onclick=()=>{vozBtn.click();cfgRefresh();};
+$('cEsc').onclick=()=>{scaleBtn.click();cfgRefresh();};
+$('cTema').onclick=()=>{themeBtn.click();cfgRefresh();};
+$('cZoom').onclick=()=>{setFollow(!follow);cfgRefresh();};
+$('cPan').onclick=()=>{cfgPanel.style.display='none';openSndPanel();};
+
+/* sons personalizados (IndexedDB) */
+const SLOTS=[['found','Tremor novo detectado'],['update','Revisão do epicentro'],['level_0','Nível 0 · amarelo'],['level_1','Nível 1 · laranja'],['level_2','Nível 2 · vermelho'],['level_3','Nível 3 · vinho'],['level_4','Nível 4 · azul (MMI 8+)'],['intensify','Alerta · novas regiões'],['eew_warning','Alerta forte · MMI 6+'],['felt','Sentido no seu local'],['felt_strong','Forte no seu local'],['countdown','Contagem regressiva (10 s)']];
+let customUrl={},customName={},sndVol=0.9,sndDbOk=true;
+try{const v=parseFloat(localStorage.getItem('sfl_vol'));if(v>=0&&v<=1)sndVol=v;}catch(e){}
+function makeAudio(name){const a=new Audio(customUrl[name]||('sons/'+sndName(name)+'.wav'));a.volume=sndVol;return a;}
+function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('sfl_sons',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function dbPut(k,v){const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function dbDel(k){const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}
+async function dbLoad(){
+  try{
+    const d=await dbOpen();
+    await new Promise((res,rej)=>{const t=d.transaction('s','readonly'),c=t.objectStore('s').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){customUrl[cur.key]=URL.createObjectURL(cur.value.blob);customName[cur.key]=cur.value.name;cur.continue();}else res();};c.onerror=()=>rej(c.error);});
+  }catch(e){sndDbOk=false;}
+  renderSndRows();
+}
+function renderSndRows(){
+  $('sndRows').innerHTML=SLOTS.map(([k,l])=>'<div class="srow"><div><b>'+l+'</b><small>'+(customName[k]?'Personalizado: '+esc(customName[k]):'Padrão: '+sndName(k)+'.wav')+'</small></div><div class="bt"><button class="btn" data-a="test" data-k="'+k+'">Testar</button><label class="btn">Escolher<input type="file" accept="audio/*" data-k="'+k+'" hidden></label><button class="btn" data-a="reset" data-k="'+k+'">Padrão</button></div></div>').join('')+(sndDbOk?'':'<div style="color:#eb5757;margin-top:8px">Este navegador não permitiu guardar sons. Eles valem só até fechar a página.</div>');
+}
+function openSndPanel(){$('sndPanel').style.display='flex';$('sVol').value=Math.round(sndVol*100);renderSndRows();}
+$('sClose').onclick=()=>{$('sndPanel').style.display='none';};
+$('sVol').oninput=e=>{sndVol=e.target.value/100;try{localStorage.setItem('sfl_vol',sndVol);}catch(x){}};
+$('sndRows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.a==='test'){ac();const a=makeAudio(k);a.play().catch(()=>{});}
+  if(b.dataset.a==='reset'){if(customUrl[k]){URL.revokeObjectURL(customUrl[k]);delete customUrl[k];delete customName[k];dbDel(k).catch(()=>{});}renderSndRows();}
+});
+$('sndRows').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0],k=e.target.dataset.k;if(!f||!k)return;
+  if(f.size>3*1024*1024){alert('Arquivo maior que 3 MB.');e.target.value='';return;}
+  if(customUrl[k])URL.revokeObjectURL(customUrl[k]);
+  customUrl[k]=URL.createObjectURL(f);customName[k]=f.name;
+  try{await dbPut(k,{blob:f,name:f.name});}catch(x){sndDbOk=false;}
+  renderSndRows();
+});
+dbLoad();cfgRefresh();
+
+/* ---------- Tirar foto do mapa (PNG) ---------- */
+const toastEl=document.getElementById('toast');let toastT=0;
+function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{toastEl.style.display='none';},3500);}
+function paintShape(ctx,fill,stroke,sw){
+  if(fill&&fill!=='none'){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke&&stroke!=='none'&&sw){ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.lineJoin='round';ctx.stroke();}
+}
+function drawMarkerSvg(ctx,svg,rect){ // desenha o triângulo/bolinha com o número, igual ao que está na tela
+  const r=svg.getBoundingClientRect(),vb=svg.viewBox&&svg.viewBox.baseVal;
+  if(!vb||!vb.width||!r.width)return;
+  const sx=r.width/vb.width,sy=r.height/vb.height,ox=r.left-rect.left,oy=r.top-rect.top;
+  for(const n of svg.children){
+    const cs=getComputedStyle(n);if(cs.display==='none')continue;
+    const fill=n.getAttribute('fill'),stroke=n.getAttribute('stroke'),sw=(+n.getAttribute('stroke-width')||0)*sx;
+    if(n.tagName==='polygon'){
+      ctx.beginPath();
+      n.getAttribute('points').trim().split(/\s+/).map(p=>p.split(',').map(Number)).forEach(([x,y],i)=>{const X=ox+(x-vb.x)*sx,Y=oy+(y-vb.y)*sy;if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);});
+      ctx.closePath();paintShape(ctx,fill,stroke,sw);
+    }else if(n.tagName==='circle'){
+      ctx.beginPath();ctx.arc(ox+(+n.getAttribute('cx')-vb.x)*sx,oy+(+n.getAttribute('cy')-vb.y)*sy,+n.getAttribute('r')*sx,0,6.2832);paintShape(ctx,fill,stroke,sw);
+    }else if(n.tagName==='text'){
+      const t=n.textContent;if(!t)continue;
+      let ty=0;try{if(cs.transform&&cs.transform!=='none')ty=new DOMMatrixReadOnly(cs.transform).f;}catch(e){}
+      ctx.font='bold '+((+n.getAttribute('font-size')||8)*sx)+'px Arial,Helvetica,sans-serif';ctx.textAlign='center';ctx.fillStyle=fill||'#fff';
+      ctx.fillText(t,ox+(+n.getAttribute('x')-vb.x)*sx,oy+(+n.getAttribute('y')-vb.y)*sy+ty);
+    }
+  }
+}
+let shotBusy=false;
+async function takePhoto(){
+  if(shotBusy)return;shotBusy=true;toast('Tirando foto…');
+  try{
+    const lm=(view==='home')?mapES:map,cont=lm.getContainer(),rect=cont.getBoundingClientRect();
+    const sc=Math.min(2,window.devicePixelRatio||1),W=Math.round(rect.width),H=Math.round(rect.height);
+    const cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);
+    const ctx=cv.getContext('2d');ctx.scale(sc,sc);ctx.fillStyle=dark?'#0f141b':'#dfe5ea';ctx.fillRect(0,0,W,H);
+    // 1) blocos do mapa (baixados de novo com CORS para poder exportar)
+    const tcv=document.createElement('canvas');tcv.width=cv.width;tcv.height=cv.height;
+    const tctx=tcv.getContext('2d');tctx.scale(sc,sc);
+    const imgs=[...cont.querySelectorAll('.leaflet-tile-pane img.leaflet-tile')].filter(i=>i.complete&&i.naturalWidth);
+    imgs.sort((a,b)=>(parseInt(a.parentNode.style.zIndex)||0)-(parseInt(b.parentNode.style.zIndex)||0));
+    const bmps=await Promise.all(imgs.map(async img=>{
+      try{const r=await fetch(img.src,{mode:'cors'});if(!r.ok)throw 0;return await createImageBitmap(await r.blob());}catch(e){return img;}
+    }));
+    imgs.forEach((img,i)=>{const r=img.getBoundingClientRect();tctx.drawImage(bmps[i],r.left-rect.left,r.top-rect.top,r.width,r.height);});
+    if(dark){ // mesmo visual do modo escuro (inverte e gira o matiz)
+      const id=tctx.getImageData(0,0,tcv.width,tcv.height),d=id.data,cl=v=>v<0?0:v>255?255:v;
+      for(let i=0;i<d.length;i+=4){
+        if(!d[i+3])continue;
+        const r=255-d[i],g=255-d[i+1],b=255-d[i+2];
+        const R=-0.574*r+1.43*g+0.144*b,G=0.426*r+0.43*g+0.144*b,B=0.426*r+1.43*g-0.856*b;
+        d[i]=cl((R*0.92-128)*0.9+128);d[i+1]=cl((G*0.92-128)*0.9+128);d[i+2]=cl((B*0.92-128)*0.9+128);
+      }
+      tctx.putImageData(id,0,0);
+    }
+    ctx.drawImage(tcv,0,0,W,H);
+    // 2) círculos, linhas e tsunami
+    for(const svg of cont.querySelectorAll('.leaflet-overlay-pane svg')){
+      const r=svg.getBoundingClientRect();if(!r.width||!r.height)continue;
+      const c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',r.width);c.setAttribute('height',r.height);c.removeAttribute('style');
+      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'}));
+      try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});ctx.drawImage(im,r.left-rect.left,r.top-rect.top,r.width,r.height);}catch(e){}
+      URL.revokeObjectURL(url);
+    }
+    // 3) estações, intensidades e o X do epicentro (sempre visível na foto)
+    const marks=[...cont.querySelectorAll('.leaflet-marker-pane .leaflet-marker-icon')].sort((a,b)=>(parseInt(a.style.zIndex)||0)-(parseInt(b.style.zIndex)||0));
+    for(const el of marks){
+      const r=el.getBoundingClientRect(),ox=r.left-rect.left,oy=r.top-rect.top;
+      if(ox<-40||oy<-40||ox>W+40||oy>H+40)continue;
+      if(el.querySelector('.gqcard'))continue;
+      const svg=el.querySelector('svg');
+      if(el.querySelector('.xm')){
+        ctx.save();ctx.font='32px Arial,Helvetica,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#fff';ctx.shadowBlur=4;ctx.fillStyle='#d00000';
+        ctx.fillText('X',ox+r.width/2,oy+r.height/2);ctx.restore();
+      }else if(svg){
+        drawMarkerSvg(ctx,svg,rect);
+        const lab=el.querySelector('.stlab');
+        if(lab&&lab.style.display==='block'){
+          const lr=lab.getBoundingClientRect();ctx.font='bold 10px Verdana,Arial,sans-serif';
+          ctx.fillStyle=lab.style.background||'#22c55e';ctx.fillRect(lr.left-rect.left,lr.top-rect.top,lr.width,lr.height);
+          ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1;ctx.strokeRect(lr.left-rect.left+.5,lr.top-rect.top+.5,lr.width-1,lr.height-1);
+          ctx.fillStyle='#111';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(lab.textContent,lr.left-rect.left+6,lr.top-rect.top+lr.height/2);ctx.textBaseline='alphabetic';
+        }
+      }
+      else{ctx.beginPath();ctx.moveTo(ox+r.width/2,oy+1);ctx.lineTo(ox+r.width-1,oy+r.height-1);ctx.lineTo(ox+1,oy+r.height-1);ctx.closePath();paintShape(ctx,'#1f3a5f','#fff',1.3);}
+    }
+    // 4) legenda e atribuição
+    const now=new Date(),z=n=>String(n).padStart(2,'0');
+    const lines=['System for Luk!',now.toLocaleString('pt-BR')+' · UTC '+z(now.getUTCHours())+':'+z(now.getUTCMinutes())+':'+z(now.getUTCSeconds())];
+    const act=focusQ?[focusQ]:[...events.values()].filter(e=>!e.done).sort((a,b)=>b.mag-a.mag).slice(0,3);
+    act.forEach(e=>lines.push('M '+e.mag.toFixed(1)+' · '+(e.place||'')+' · '+maxIntTxt(e)));
+    ctx.font='12px Arial,Helvetica,sans-serif';
+    const bw=Math.min(W-16,Math.max(...lines.map(t=>ctx.measureText(t).width))+24),bh=lines.length*17+12;
+    ctx.fillStyle='rgba(15,20,27,.85)';ctx.fillRect(8,H-bh-8,bw,bh);
+    lines.forEach((t,i)=>{ctx.font=(i===0?'bold 13px':'12px')+' Arial,Helvetica,sans-serif';ctx.fillStyle='#e6ebf2';ctx.fillText(t,18,H-bh-8+20+i*17,bw-20);});
+    const at=gSession?'Google Maps':'© OpenStreetMap contributors';
+    ctx.font='11px Arial,Helvetica,sans-serif';const aw=ctx.measureText(at).width+12;
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(W-aw-4,H-20,aw,16);ctx.fillStyle='#333';ctx.fillText(at,W-aw+2,H-8);
+    // 5) salvar ou compartilhar
+    const blob=await new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('vazio')),'image/png');}catch(e){rej(e);}});
+    const name='System-for-Luks_'+now.getFullYear()+z(now.getMonth()+1)+z(now.getDate())+'_'+z(now.getHours())+z(now.getMinutes())+z(now.getSeconds())+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+      try{await navigator.share({files:[file],title:'System for Luk!'});toast('Foto compartilhada');return;}
+      catch(e){if(e&&e.name==='AbortError'){toast('Cancelado');return;}}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Foto salva: '+name);
+  }catch(e){
+    toast(gSession?'O Google Maps não permite exportar a foto. Use o OpenStreetMap.':'Não foi possível tirar a foto ('+(e&&e.message?e.message:e)+').');
+  }finally{shotBusy=false;}
+}
+
+/* ---------- Sismógrafos da estação (5 filtros) ---------- */
+const SC={open:false,st:null,mode:'iris',t:[],v:[],fs:20,chan:null,lastFetch:0,fail:0,fallback:false,msg:'',endT:0,flt:null,ver:0,fver:-1,fetching:false};
+const SC_SPAN=300000; // janela de 5 minutos
+function bq(type,fc,fs){const Q=0.7071,w=2*Math.PI*fc/fs,c=Math.cos(w),sn=Math.sin(w),a=sn/(2*Q);let b0,b1,b2;
+  if(type==='lp'){b0=(1-c)/2;b1=1-c;b2=b0;}else{b0=(1+c)/2;b1=-(1+c);b2=b0;}
+  const a0=1+a;return[b0/a0,b1/a0,b2/a0,-2*c/a0,(1-a)/a0];}
+function runBq(x,k){const[b0,b1,b2,a1,a2]=k,y=new Float64Array(x.length);let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<x.length;i++){const v=b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2;y[i]=v;x2=x1;x1=x[i];y2=y1;y1=v;}return y;}
+function cascade(x,fs,spec){let y=x;for(const[type,fc]of spec){if(fc>=fs/2)continue;const k=bq(type,fc,fs);y=runBq(runBq(y,k),k);}return y;}
+const SC_PANELS=[
+  {id:'raw',label:'banda larga (bruto, sem nível médio)'},
+  {id:'lp25',label:'2,5 Hz (passa-baixa)'},
+  {id:'bp',label:'passa-banda 0,5–5 Hz (ondas P)'},
+  {id:'long',label:'período longo 0,02–0,1 Hz (ondas S e superficiais)'},
+  {id:'env',label:'envelope de amplitude (0,5–5 Hz)'}
+];
+function scFilter(){
+  const n=SC.v.length;if(n<20){SC.flt=null;return;}
+  let mean=0;for(let i=0;i<n;i++)mean+=SC.v[i];mean/=n;
+  const x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=SC.v[i]-mean;
+  const fs=SC.fs,bp=cascade(x,fs,[['hp',0.5],['lp',5]]);
+  const env=new Float64Array(n);for(let i=0;i<n;i++)env[i]=Math.abs(bp[i]);
+  const e2=cascade(env,fs,[['lp',0.3]]);for(let i=0;i<n;i++)e2[i]*=1.6;
+  SC.flt={raw:cascade(x,fs,[['hp',0.01]]),lp25:cascade(x,fs,[['hp',0.01],['lp',2.5]]),bp,long:cascade(x,fs,[['hp',0.02],['lp',0.1]]),env:e2};
+  SC.fver=SC.ver;
+}
+/* dados sintéticos (modelo): ruído + chegadas P e S dos tremores conhecidos */
+function synSample(st,tMs){
+  const t=tMs/1000,i=Math.floor(tMs/50),r=Math.sin(i*12.9898+st.lat*3.1)*43758.5453,w=(r-Math.floor(r))-0.5;
+  let v=6*Math.sin(6.2832*0.17*t+1.3)+3.5*Math.sin(6.2832*0.31*t+0.4)+1.6*Math.sin(6.2832*1.7*t)+2.2*w;
+  for(const e of events.values()){
+    const h=Math.hypot(hav(e.lat,e.lon,st.lat,st.lon),e.depth),tP=e.t+h/VP*1000,tS=e.t+h/VS*1000,A=60*Math.pow(10,0.5*(e.mag-4))/Math.pow(1+h/60,1.2);
+    if(tMs>=tP){const d=(tMs-tP)/1000;v+=A*Math.exp(-d/8)*Math.sin(6.2832*3.5*d)*(1+1.2*w);}
+    if(tMs>=tS){const d=(tMs-tS)/1000;v+=2.4*A*Math.exp(-d/25)*Math.sin(6.2832*1.2*d);}
+  }
+  return v;
+}
+function synFill(){
+  SC.fs=20;const now=Date.now();let from=SC.t.length?SC.t[SC.t.length-1]+50:now-SC_SPAN;
+  if(from<now-SC_SPAN)from=now-SC_SPAN;from=Math.ceil(from/50)*50;
+  for(let t=from;t<=now;t+=50){SC.t.push(t);SC.v.push(synSample(SC.st,t));}
+  const cut=now-SC_SPAN-5000;let k=0;while(k<SC.t.length&&SC.t[k]<cut)k++;
+  if(k){SC.t.splice(0,k);SC.v.splice(0,k);}
+  SC.endT=now;SC.ver++;
+}
+/* dados reais da IRIS (serviço de séries temporais, via HTTP) */
+async function scChannel(st){
+  if(st.chan)return st.chan;
+  const day=new Date().toISOString().slice(0,10);
+  const u='https://service.iris.edu/fdsnws/station/1/query?net='+encodeURIComponent(st.net)+'&sta='+encodeURIComponent(st.sta)+'&level=channel&format=text&channel=*HZ&nodata=404&endafter='+day;
+  const c=new AbortController();setTimeout(()=>c.abort(),12000);
+  const txt=await fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('canais '+r.status);return r.text();});
+  const pref=['HHZ','BHZ','EHZ','SHZ'],rows=[];
+  txt.split('\n').forEach(l=>{if(!l||l[0]==='#')return;const p=l.split('|');if(p.length>14)rows.push({loc:p[2].trim(),cha:p[3].trim(),sps:parseFloat(p[14])||20});});
+  rows.sort((a,b)=>{const ia=pref.indexOf(a.cha),ib=pref.indexOf(b.cha);return(ia<0?9:ia)-(ib<0?9:ib);});
+  if(!rows.length)throw new Error('sem canal vertical');
+  st.chan=rows[0];return st.chan;
+}
+function scParse(txt){
+  const out=[];let t0=0,sps=20,fmt='SLIST',idx=0;
+  for(const line of txt.split('\n')){
+    const l=line.trim();if(!l)continue;
+    if(l.startsWith('TIMESERIES')){
+      const p=l.split(',');sps=parseFloat((p[2]||'').trim())||sps;t0=Date.parse((p[3]||'').trim()+'Z');
+      fmt=/TSPAIR/i.test(l)?'TSPAIR':'SLIST';idx=0;continue;
+    }
+    if(fmt==='TSPAIR'){const q=l.split(/[,\s]+/);const t=Date.parse(q[0]+'Z'),v=parseFloat(q[1]);if(!isNaN(t)&&!isNaN(v))out.push([t,v]);}
+    else l.split(/\s+/).forEach(x=>{const v=parseFloat(x);if(!isNaN(v)){out.push([t0+idx*1000/sps,v]);idx++;}});
+  }
+  return {pts:out,sps};
+}
+async function scFetch(){
+  if(SC.fetching||!SC.st)return;SC.fetching=true;SC.lastFetch=Date.now();
+  const st=SC.st;
+  try{
+    const ch=await scChannel(st);if(SC.st!==st)return;
+    const last=SC.t.length?SC.t[SC.t.length-1]:0,start=new Date(Math.max(last-3000,Date.now()-SC_SPAN)),end=new Date(Date.now()-1000);
+    const iso=d=>d.toISOString().slice(0,19);
+    const u='https://service.iris.edu/irisws/timeseries/1/query?net='+encodeURIComponent(st.net)+'&sta='+encodeURIComponent(st.sta)+'&loc='+encodeURIComponent(ch.loc||'--')+'&cha='+ch.cha+'&starttime='+iso(start)+'&endtime='+iso(end)+'&output=ascii2&nodata=404';
+    const c=new AbortController();setTimeout(()=>c.abort(),15000);
+    const r=await fetch(u,{signal:c.signal});
+    if(!r.ok)throw new Error(r.status===404?'sem dados recentes':'erro '+r.status);
+    const {pts,sps}=scParse(await r.text());
+    if(SC.st!==st)return;
+    if(!pts.length)throw new Error('resposta vazia');
+    SC.fs=sps;let add=0;
+    for(const [t,v] of pts){if(!SC.t.length||t>SC.t[SC.t.length-1]){SC.t.push(t);SC.v.push(v);add++;}}
+    const lastT=SC.t[SC.t.length-1],cut=lastT-SC_SPAN-5000;let k=0;while(k<SC.t.length&&SC.t[k]<cut)k++;
+    if(k){SC.t.splice(0,k);SC.v.splice(0,k);}
+    SC.endT=lastT;SC.fail=0;SC.msg='';if(add)SC.ver++;
+  }catch(e){
+    if(SC.st!==st)return;
+    SC.fail++;SC.msg=(e&&e.message)||String(e);
+    if(!SC.t.length&&SC.fail>=2){SC.fallback=true;SC.t=[];SC.v=[];synFill();}
+  }finally{SC.fetching=false;}
+}
+function openScope(st){
+  SC.open=true;SC.st=st;SC.t=[];SC.v=[];SC.flt=null;SC.fver=-1;SC.fail=0;SC.msg='';SC.fallback=false;SC.endT=0;
+  document.getElementById('scope').style.display='flex';
+  document.getElementById('scTitle').textContent=st.net+'.'+st.sta;
+  document.getElementById('scSub').textContent=st.lat.toFixed(3)+', '+st.lon.toFixed(3);
+  document.getElementById('scMode').value=SC.mode;
+  if(SC.mode==='model')synFill();else scFetch();
+  scDraw();
+}
+function scClose(){SC.open=false;document.getElementById('scope').style.display='none';}
+document.getElementById('scClose').onclick=scClose;
+document.getElementById('scMode').onchange=e=>{SC.mode=e.target.value;if(SC.st)openScope(SC.st);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')scClose();});
+function scDraw(){
+  if(!SC.open)return;
+  const cv=document.getElementById('scCv'),body=document.getElementById('scBody'),W=Math.max(300,body.clientWidth||600),PH=84,GAP=4,TOP=4,AX=24,H=TOP+5*(PH+GAP)+AX;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const model=SC.mode==='model'||SC.fallback;
+  if(model&&SC.st){if(Date.now()-(SC.t[SC.t.length-1]||0)>=1000)synFill();}
+  if(SC.fver!==SC.ver)scFilter();
+  const tEnd=model?Date.now():(SC.endT||Date.now()),tStart=tEnd-SC_SPAN,L=8,R=W-8,PW=R-L;
+  // chegadas previstas das ondas P e S dos tremores conhecidos
+  const marks=[];
+  if(SC.st)for(const e of events.values()){
+    const h=Math.hypot(hav(e.lat,e.lon,SC.st.lat,SC.st.lon),e.depth);
+    marks.push([e.t+h/VP*1000,'P','#e67e22'],[e.t+h/VS*1000,'S','#c0392b']);
+  }
+  const ch=SC.chan?SC.chan.cha:'HHZ';
+  SC_PANELS.forEach((pn,pi)=>{
+    const y0=TOP+pi*(PH+GAP);
+    ctx.strokeStyle='#d0d7de';ctx.lineWidth=1;ctx.strokeRect(L+.5,y0+.5,PW-1,PH-1);
+    for(let m=1;m<5;m++){const x=L+PW*m/5;ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(x,y0+1);ctx.lineTo(x,y0+PH-1);ctx.stroke();}
+    ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(L+1,y0+PH/2);ctx.lineTo(R-1,y0+PH/2);ctx.stroke();
+    const arr=SC.flt&&SC.flt[pn.id];let amp=0;
+    if(arr){
+      const n=SC.t.length,cmin=new Float64Array(PW).fill(Infinity),cmax=new Float64Array(PW).fill(-Infinity);
+      for(let i=0;i<n;i++){const x=Math.floor((SC.t[i]-tStart)/SC_SPAN*PW);if(x<0||x>=PW)continue;const v=arr[i];if(v<cmin[x])cmin[x]=v;if(v>cmax[x])cmax[x]=v;amp=Math.max(amp,Math.abs(v));}
+      amp=amp*1.08||1;const mid=y0+PH/2,k=(PH/2-4)/amp,base=pn.id==='env'?y0+PH-4:mid,kk=pn.id==='env'?(PH-8)/amp:k;
+      ctx.strokeStyle='#1a56db';ctx.lineWidth=1.2;ctx.beginPath();let started=false;
+      for(let x=0;x<PW;x++){if(cmin[x]===Infinity)continue;const a=base-cmax[x]*kk,b=base-cmin[x]*kk;if(!started){ctx.moveTo(L+x,a);started=true;}else ctx.lineTo(L+x,a);ctx.lineTo(L+x,b);}
+      ctx.stroke();
+    }
+    ctx.fillStyle='#57606a';ctx.font='11px Arial,Helvetica,sans-serif';ctx.textAlign='left';
+    ctx.fillText(ch+' · '+pn.label,L+6,y0+13);
+    if(amp){ctx.textAlign='right';ctx.fillText('±'+(amp>=10?Math.round(amp):amp.toFixed(1))+(model?' u.r.':' contagens'),R-6,y0+13);}
+    marks.forEach(([t,lb,col])=>{if(t<tStart||t>tEnd)return;const x=L+(t-tStart)/SC_SPAN*PW;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,y0+1);ctx.lineTo(x,y0+PH-1);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.textAlign='left';ctx.font='bold 11px Arial';ctx.fillText(lb,x+3,y0+PH-5);});
+  });
+  // eixo do tempo (UTC)
+  ctx.fillStyle='#57606a';ctx.font='11px Arial,Helvetica,sans-serif';ctx.textAlign='center';
+  for(let m=0;m<=5;m++){const t=tStart+m*60000,d=new Date(t),x=L+PW*m/5;ctx.fillText(String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+':'+String(d.getUTCSeconds()).padStart(2,'0'),Math.min(Math.max(x,L+22),R-22),H-8);}
+  // rodapé
+  let f;
+  if(model)f=SC.fallback?'MODELO SINTÉTICO · a IRIS não retornou dados ('+SC.msg+'). Ruído simulado + chegadas P e S previstas.':'MODELO SINTÉTICO · ruído simulado + chegadas P e S previstas dos tremores. Não são dados medidos.';
+  else if(SC.t.length){const lag=Math.max(0,Math.round((Date.now()-SC.endT)/1000));f='Dados reais da IRIS ('+SC.chan.loc+(SC.chan.loc?'.':'')+SC.chan.cha+', '+SC.fs+' amostras/s) · último dado há '+Math.floor(lag/60)+' min '+lag%60+' s · atualiza a cada 10 s'+(SC.msg?' · última tentativa: '+SC.msg:'');}
+  else f=SC.fetching||!SC.fail?'Buscando dados na IRIS…':'Sem dados da IRIS ('+SC.msg+'). Tentando de novo…';
+  const foot=document.getElementById('scFoot');foot.textContent=f;foot.style.color=model?'#b42318':'#57606a';
+}
+setInterval(()=>{
+  if(!SC.open)return;
+  if(SC.mode==='iris'&&!SC.fallback&&Date.now()-SC.lastFetch>=10000)scFetch();
+  scDraw();
+},1000); // atualiza o desenho a cada 1 segundo
+
+
+/* ---------- Caixinha do terremoto (estilo GlobalQuake) ---------- */
+const f1=n=>n.toFixed(1).replace('.',',');
+const QCOL={A:'#22c55e',B:'#a3e635',C:'#f59e0b',D:'#ef4444'};
+function qualityOf(e){
+  if(e.sim){const k=e.errKm;if(k==null)return null;return k>100?'D':k>30?'C':k>8?'B':'A';}
+  return e.quality?String(e.quality).toUpperCase().slice(0,1):null;
+}
+function gqCardHtml(e){
+  const p=(e.sim&&e.est)?e.est:e,m=e.mmi!=null?e.mmi:epiMmi(e),sh=scaleMode==='shindo',z=n=>String(n).padStart(2,'0'),d=new Date(e.t);
+  const big=sh?shLabel(m):ROM[clamp(Math.round(m),1,10)];
+  const ds=z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());
+  const q=qualityOf(e),qh=q?'<i style="background:'+(QCOL[q]||'#6b7280')+'">'+q+'</i>':'<i>–</i>';
+  return '<div class="gqcard"><div class="gh">M'+f1(e.mag)+(e.sim?' Simulated earthquake':' Earthquake detected')+'</div><div class="gb"><div class="gi"><small>Max. intensity</small><small>'+(e.mmi!=null?'Reported':'Estimated')+'</small><b>'+esc(big)+'</b><small>'+(sh?'Shindo':'MMI')+'</small></div><div class="gt"><div class="gp">'+esc(e.place||'')+'</div><div>'+ds+'</div><div>lat: '+p.lat.toFixed(4)+' lon: '+p.lon.toFixed(4)+'</div><div>Depth: '+f1(Math.max(0,p.depth||0))+'km</div><div class="gf"><span>Revision no. '+(e.rev||1)+'</span><span class="gq">Quality:'+qh+'</span></div></div></div></div>';
+}
+function cardEvent(){
+  if(focusQ)return events.get(focusQ.id)||focusQ;
+  if(cinema&&cinCur&&!cinCur.done)return cinCur;
+  let best=null;
+  for(const ev of events.values()){if(ev.done||ev.pre||!(ev.wavesOn||ev.final))continue;if(!best||ev.t>best.t)best=ev;}
+  return best;
+}
+let cardHtml='';
+function cardTick(){ // caixinha fixa no canto superior esquerdo
+  const box=document.getElementById('gqFixed'),e=cardEvent();
+  if(!e){box.style.display='none';cardHtml='';return;}
+  const h=gqCardHtml(e);
+  box.style.display='block';
+  if(h!==cardHtml){box.innerHTML=h;cardHtml=h;}
+}
+setInterval(cardTick,500);
+
+
+/* ---------- Pré-aviso: "possível tremor" antes de detectar o epicentro ---------- */
+const PRE_LV=[{max:3,name:'Light shaking',col:'#22c55e'},{max:5,name:'Shaking',col:'#eab308'},{max:99,name:'Strong shaking',col:'#ef4444'}];
+
+
+document.getElementById('shotBtn').onclick=takePhoto;
+document.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))takePhoto();});
+
+manualQ.forEach(ingest);process(); // terremotos do dono, depois de tudo estar definido
+setStatus();
+loadCSN(); setInterval(loadCSN,2000);                                  // CSN Chile (Boostr) a cada 2 s
+loadUSGS('all_day'); loadGlobal(); setInterval(loadGlobal,120000); setInterval(()=>loadUSGS('all_hour'),2000);        // USGS (América do Sul) a cada 2 s
+setInterval(()=>loadUSGS('all_day'),60000);                             // lista de 24 h a cada 1 min
+loadStations().then(m=>{irisMsg=m;setStatus();return loadESStations();});
+loadESReal(); setInterval(loadESReal,60000);
+</script>
+</body>
+</html>
